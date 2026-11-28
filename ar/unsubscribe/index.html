@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>إلغاء الاشتراك | عيادة تنفّس بسهولة</title>
+<meta name="theme-color" content="#0c2a4d">
+<link rel="icon" type="image/png" href="../../assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../styles.css?v=202611282353">
+<link rel="stylesheet" href="../../features.css?v=202611282353">
+</head>
+<body class="unsub-page">
+<main class="us-wrap">
+  <a class="us-brand" href="../"><img src="../../assets/logo-mark.png" alt="" width="52" height="53"><span><strong>عيادة تنفّس بسهولة</strong><small>عيادة الصدر · القاهرة الجديدة</small></span></a>
+  <section class="us-card" aria-live="polite">
+    <div class="us-ic" id="usIc"><span class="us-spin"></span></div>
+    <h1 id="usH">إلغاء الاشتراك في أخبار العيادة</h1>
+    <p id="usP">لحظة من فضلك، جارٍ تحديث اشتراكك…</p>
+    <div class="us-actions" id="usA" hidden>
+      <a class="btn btn-primary" href="../#newsletter">غيّرت رأيك؟ اشترك من جديد</a>
+      <a class="btn btn-ghost" href="../">العودة إلى الموقع</a>
+    </div>
+  </section>
+</main>
+<script src="../../config.js?v=202611282353"></script>
+<script>
+(function () {
+  var U = {"title": "إلغاء الاشتراك | عيادة تنفّس بسهولة", "h": "إلغاء الاشتراك في أخبار العيادة", "working": "لحظة من فضلك، جارٍ تحديث اشتراكك…", "ok_t": "تم إلغاء اشتراكك", "ok_p": "لن تصل رسائل أخبار العيادة إلى {email} بعد الآن. يؤسفنا رحيلك.", "bad_t": "هذا الرابط لا يعمل", "bad_p": "رابط إلغاء الاشتراك غير مكتمل أو منتهي الصلاحية. استخدم الرابط من أحدث رسالة، أو تواصل معنا وسنحذفك من القائمة.", "err_t": "حدث خطأ ما", "err_p": "تعذّر الاتصال بالخادم. تحقّق من اتصالك بالإنترنت ثم حاول مرة أخرى.", "again": "غيّرت رأيك؟ اشترك من جديد", "home": "العودة إلى الموقع", "retry": "حاول مرة أخرى"};
+  var ic = document.getElementById('usIc'), h = document.getElementById('usH'), p = document.getElementById('usP'), a = document.getElementById('usA');
+  function show(kind, t, msg) {
+    ic.className = 'us-ic ' + kind;
+    ic.innerHTML = kind === 'ok' ? '<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="9.5"/></svg>';
+    h.textContent = t; p.textContent = msg; a.hidden = false;
+  }
+  var t = new URLSearchParams(location.search).get('t') || '';
+  var cfg = window.BE_SUPA || {};
+  if (!/^[0-9a-f-]{36}$/i.test(t) || !cfg.url) { show('bad', U.bad_t, U.bad_p); return; }
+  fetch(cfg.url.replace(/[/]$/, '') + '/rest/v1/rpc/unsubscribe', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cfg.key }, body: JSON.stringify({ p_token: t }) })
+    .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+    .then(function (email) { if (email) show('ok', U.ok_t, U.ok_p.replace('{email}', email)); else show('bad', U.bad_t, U.bad_p); })
+    .catch(function () { show('bad', U.err_t, U.err_p); });
+})();
+</script>
+</body>
+</html>

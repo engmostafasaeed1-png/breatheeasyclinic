@@ -351,6 +351,42 @@
   });
 })();
 
+/* ---------- 10a. Newsletter congratulations pop-up ---------- */
+function nlPopup(kind, addr) {
+  var S = (window.CLINIC || {}).s || {};
+  if (!S.nl_pop_new_t) return null;
+  var esc = function (t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML; };
+  var t = kind === 'back' ? S.nl_pop_back_t : kind === 'already' ? S.nl_pop_already_t : S.nl_pop_new_t;
+  var p = kind === 'back' ? S.nl_pop_back_p : kind === 'already' ? S.nl_pop_already_p : S.nl_pop_new_p;
+  var list = (S.nl_pop_list || []).map(function (x) { return '<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>' + esc(x) + '</li>'; }).join('');
+  var conf = '';
+  for (var i = 0; i < 26; i++) conf += '<i style="--x:' + (Math.random() * 100).toFixed(1) + '%;--d:' + (Math.random() * .6).toFixed(2) + 's;--r:' + Math.round(Math.random() * 360) + 'deg;--c:' + ['#4cae1c', '#2bb3c0', '#9fdc7b', '#0c2a4d', '#f2b544'][i % 5] + '"></i>';
+  var wrap = document.createElement('div');
+  wrap.className = 'nl-pop'; wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true'); wrap.setAttribute('aria-labelledby', 'nlPopT');
+  wrap.innerHTML = '<div class="nl-pop-card">' + (kind === 'already' ? '' : '<div class="nl-conf" aria-hidden="true">' + conf + '</div>') +
+    '<div class="nl-pop-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="m3 7 9 6 9-6"/></svg><b><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></b></div>' +
+    '<h3 id="nlPopT">' + esc(t) + '</h3><p>' + esc(p) + '</p>' +
+    (kind === 'already' ? '' : '<ul class="nl-pop-list">' + list + '</ul>') +
+    '<p class="nl-pop-mail" hidden></p>' +
+    '<p class="nl-pop-note">' + esc(S.nl_pop_unsub || '') + '</p>' +
+    '<button type="button" class="btn btn-primary nl-pop-ok">' + esc(S.nl_pop_ok || 'OK') + '</button></div>';
+  document.body.appendChild(wrap);
+  var last = document.activeElement;
+  function close() { wrap.classList.remove('in'); document.removeEventListener('keydown', key); setTimeout(function () { wrap.remove(); }, 300); if (last && last.focus) last.focus(); }
+  function key(e) { if (e.key === 'Escape') close(); }
+  wrap.addEventListener('click', function (e) { if (e.target === wrap) close(); });
+  wrap.querySelector('.nl-pop-ok').addEventListener('click', close);
+  document.addEventListener('keydown', key);
+  requestAnimationFrame(function () { wrap.classList.add('in'); wrap.querySelector('.nl-pop-ok').focus(); });
+  return {
+    mail: function () {
+      var m = wrap.querySelector('.nl-pop-mail'); if (!m) return;
+      m.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg><span>' + esc((S.nl_pop_mail || '').replace('{email}', addr)) + '</span>';
+      m.hidden = false;
+    }
+  };
+}
+
 /* ---------- 10. Newsletter sign-up (saved in the clinic's Supabase database; only the admin can read it) ---------- */
 (function () {
   var f = document.getElementById('nlForm'); if (!f) return;
@@ -365,15 +401,26 @@
     if (f._honey.value) return;
     var cfg = window.BE_SUPA || {};
     if (!cfg.url || !cfg.key) { msg.className = 'nl-msg err'; msg.textContent = S.nl_err; return; }
-    var data = { email: email.toLowerCase().slice(0, 254), name: ((f.elements.name && f.elements.name.value) || '').trim().slice(0, 80), lang: document.documentElement.lang === 'ar' ? 'ar' : 'en' };
-    var H = { 'Content-Type': 'application/json', apikey: cfg.key, Prefer: 'return=minimal' };
+    var lang = document.documentElement.lang === 'ar' ? 'ar' : 'en';
+    var addr = email.toLowerCase().slice(0, 254);
+    var data = { p_email: addr, p_name: ((f.elements.name && f.elements.name.value) || '').trim().slice(0, 80), p_lang: lang };
+    var base = cfg.url.replace(/\/$/, '');
+    var H = { 'Content-Type': 'application/json', apikey: cfg.key };
     if (/^eyJ/.test(cfg.key)) H.Authorization = 'Bearer ' + cfg.key;
     f.classList.add('busy'); btn.textContent = S.nl_sending; msg.textContent = '';
-    fetch(cfg.url.replace(/\/$/, '') + '/rest/v1/subscribers', { method: 'POST', headers: H, body: JSON.stringify(data) })
-      .then(function (r) {
-        var ok = r.ok || r.status === 409;   /* 409 = already subscribed: same thank-you message */
-        msg.className = 'nl-msg ' + (ok ? 'ok' : 'err'); msg.textContent = ok ? S.nl_ok : S.nl_err;
-        if (ok) { f.reset(); try { document.dispatchEvent(new CustomEvent('be:subscribed')); } catch (e2) {} }
+    fetch(base + '/rest/v1/rpc/subscribe', { method: 'POST', headers: H, body: JSON.stringify(data) })
+      .then(function (r) { if (!r.ok) throw r.status; return r.json(); })
+      .then(function (kind) {   /* 'new' | 'back' | 'already' */
+        msg.className = 'nl-msg ok'; msg.textContent = S.nl_ok; f.reset();
+        var pop = nlPopup(kind, addr);
+        if (kind !== 'already') {
+          try { document.dispatchEvent(new CustomEvent('be:subscribed')); } catch (e2) {}
+          /* ask the server to send the welcome email; the line appears only once it is really sent */
+          fetch(base + '/functions/v1/welcome-email', { method: 'POST', headers: H, body: JSON.stringify({ email: addr }) })
+            .then(function (r) { return r.ok ? r.json() : {}; })
+            .then(function (j) { if (j && j.sent && pop) pop.mail(); })
+            .catch(function () {});
+        }
       })
       .catch(function () { msg.className = 'nl-msg err'; msg.textContent = S.nl_err; })
       .then(function () { f.classList.remove('busy'); btn.textContent = S.nl_btn; });
