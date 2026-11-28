@@ -209,12 +209,14 @@ p{margin:0 0 1em}
 .no-js .reveal{opacity:1;transform:none}
 
 /* responsive */
-@media (max-width:1180px){
+@media (max-width:1300px){
   .main-nav{position:fixed;inset:76px 0 auto;flex-direction:column;background:var(--cream);padding:14px 20px 24px;border-bottom:1px solid var(--line);gap:2px;transform:translateY(-130%);transition:transform .4s var(--ease);margin:0}
   .main-nav a{padding:14px 12px;font-size:1.05rem}
   .menu-open .main-nav{transform:none}
   .menu-btn{display:flex}
   .nav-actions{margin-inline-start:auto}
+}
+@media (max-width:1180px){
   .doc{grid-template-columns:1fr}
   .doc-photo{aspect-ratio:1/1}
   .faq{grid-template-columns:1fr 1fr}

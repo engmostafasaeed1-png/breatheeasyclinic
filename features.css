@@ -210,7 +210,7 @@
 .sub-btn:hover{background:var(--green);border-color:var(--green);color:#fff}
 @keyframes ring-bell{0%,88%,100%{transform:rotate(0)}90%{transform:rotate(14deg)}93%{transform:rotate(-12deg)}96%{transform:rotate(8deg)}}
 .main-nav .nav-sub{display:none}
-@media (max-width:1180px){.main-nav .nav-sub{display:block;color:var(--green-d);font-weight:500}}
+@media (max-width:1300px){.main-nav .nav-sub{display:block;color:var(--green-d);font-weight:500}}
 @media (max-width:860px){.sub-btn{display:none}}
 @media (prefers-reduced-motion:reduce){.sub-btn .ic{animation:none}}
 
@@ -331,3 +331,8 @@ a.nb-item:hover{color:#9fdc7b;text-decoration:underline}
 .ann-link{flex:none;color:#8a3d0c;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .ann-bar .ann-x{position:static;flex:none;width:28px;height:28px;background:rgba(138,61,12,.1);color:#8a3d0c;font-size:1.1rem}
 @media (max-width:600px){.ann-bar{font-size:.84rem;padding-block:8px}.ann-card{padding:30px 20px 22px}}
+
+/* header fit: wider row, logo never squeezed; menu button below 1300px; open-now pill only where it fits */
+.nav-row{width:min(1520px,100% - 40px)}
+.nav-row .brand{flex:none}
+@media (max-width:1600px){.nav-actions .status{display:none!important}}
