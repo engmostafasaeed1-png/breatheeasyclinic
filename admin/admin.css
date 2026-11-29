@@ -213,3 +213,26 @@ textarea{resize:vertical}
 .show-pw input{width:16px;height:16px}
 .pw-box{border-top:1px solid var(--line);padding-top:12px}
 .login-card label.show-pw{flex-direction:row;align-items:center;justify-content:flex-start;gap:8px}
+
+/* ---------- roles ---------- */
+body[data-role=viewer] .need-sup, body[data-role=viewer] .need-adm, body[data-role=supervisor] .need-adm{display:none!important}
+body[data-role=viewer] .edit-sup .actions, body[data-role=viewer] .edit-adm .actions, body[data-role=supervisor] .edit-adm .actions{display:none}
+body[data-role=viewer] #tab-news .acts, body[data-role=viewer] #tab-photos .acts{display:none}
+body[data-role=supervisor] #tab-subs td.act{display:none}
+.ro-note{background:#fff7e0;border:1px solid #f0d58a;color:#6b5310;border-radius:12px;padding:10px 14px;font-size:.88rem}
+.rb{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.74rem;font-weight:700;letter-spacing:.02em;background:#eef1f5;color:#3b4a5c}
+.rb:empty{display:none}
+.r-owner{background:#1d3a5f;color:#fff}.r-admin{background:#dff1d4;color:#2e6b12}.r-supervisor{background:#e3ecfb;color:#1f4f99}.r-viewer{background:#eef1f5;color:#4b5a6b}
+.side-foot .rb{align-self:flex-start}
+.row3{display:grid;grid-template-columns:2fr 1fr auto;gap:14px;align-items:end}
+.team-go .btn{white-space:nowrap}
+.team-wrap{overflow-x:auto}
+.team-tbl,.role-grid{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:10px}
+.team-tbl th,.team-tbl td,.role-grid th,.role-grid td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}
+.team-tbl th,.role-grid th{font-size:.78rem;color:var(--muted);font-weight:600}
+.team-tbl select{padding:6px 8px;border-radius:8px}
+.team-tbl .you{font-size:.75rem;color:var(--muted);margin-inline-start:6px}
+.role-grid td:not(:first-child),.role-grid th:not(:first-child){text-align:center}
+.role-grid td:not(:first-child){color:var(--green-d);font-weight:700}
+@media (max-width:900px){.row3{grid-template-columns:1fr}}
+@media (max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.side,.main{min-width:0}}

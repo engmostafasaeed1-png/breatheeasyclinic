@@ -47,6 +47,10 @@
   var EN_T = {};
   $$('[data-t]').forEach(function (el) { EN_T[el.getAttribute('data-t')] = el.textContent; });
   Object.assign(AR_T, {
+    acc_last: 'آخر تسجيل دخول', tab_team: 'الفريق والصلاحيات', team_h: 'الفريق والصلاحيات', team_p: 'أضف الأشخاص الذين يساعدون في إدارة الموقع واختر ما يستطيع كل منهم فعله.', team_add: 'إضافة شخص', role: 'الدور',
+    team_invite: 'إضافة وإرسال دعوة', team_note: 'يصل للشخص الجديد بريد من Supabase فيه رابط لاختيار كلمة المرور. ومن لديه حساب بالفعل يحصل على الدور الجديد مباشرة.', team_list: 'الأشخاص الذين لديهم صلاحية', refresh: 'تحديث', t_status: 'الحالة',
+    roles_h: 'ما يستطيع كل دور فعله', r_owner: 'مالك', r_admin: 'مسؤول', r_supervisor: 'مشرف', r_viewer: 'مُشاهد',
+    p_stats: 'رؤية إحصاءات الزوار', p_content: 'تعديل الأخبار والإعلان والمواعيد والصور', p_subs_r: 'رؤية المشتركين ومراسلتهم', p_subs_w: 'إضافة المشتركين أو إلغاء اشتراكهم أو حذفهم', p_settings: 'تغيير إعدادات الموقع', p_team: 'إضافة أشخاص وتغيير الأدوار', p_team_adm: '✓ (عدا المالكين)',
     forgot: 'نسيت كلمة المرور؟', use_link: 'تسجيل الدخول برابط على البريد بدلًا من ذلك',
     forgot_h: 'إعادة تعيين كلمة المرور', forgot_p: 'اكتب بريد المسؤول، وسنرسل لك رابطًا لاختيار كلمة مرور جديدة.', send_reset: 'إرسال رابط إعادة التعيين', back_signin: '→ الرجوع لتسجيل الدخول',
     reset_h: 'اختر كلمة مرور جديدة', reset_p: 'استخدم ١٠ أحرف على الأقل. سيتم تسجيل دخولك مباشرة بعد الحفظ.', new_pw: 'كلمة المرور الجديدة', new_pw2: 'أعد كتابة كلمة المرور الجديدة', show_pw: 'إظهار كلمة المرور', save_pw: 'حفظ كلمة المرور الجديدة'
@@ -92,6 +96,8 @@
   var lang = 'en';
   try { lang = localStorage.getItem('be-admin-lang') || ((navigator.language || '').slice(0, 2) === 'ar' ? 'ar' : 'en'); } catch (e) {}
   var qLang = (location.search.match(/[?&]lang=(en|ar)\b/) || [])[1]; if (qLang) lang = qLang;
+  Object.assign(M.en, { r_owner: 'Owner', r_admin: 'Admin', r_supervisor: 'Supervisor', r_viewer: 'Viewer', role: 'Role', t_active: 'Active', t_pending: 'Invite sent', t_you: 'you', t_remove: 'Remove', t_removed: 'Removed', t_rm_q: 'Remove %s from the team? They will lose access to the admin console.', t_invited: 'Invite sent to %s as %r. They should open the email from Supabase (check Spam) and choose a password.', t_updated: '%s already had an account: they are now %r and can sign in.', ro_note: 'You have view-only access. Ask an admin if you need to change something.', inv_h: 'Welcome! Choose your password', inv_p: 'You were invited to the Breathe Easy admin console. Use at least 10 characters.' });
+  Object.assign(M.ar, { r_owner: 'مالك', r_admin: 'مسؤول', r_supervisor: 'مشرف', r_viewer: 'مُشاهد', role: 'الدور', t_active: 'نشط', t_pending: 'تم إرسال الدعوة', t_you: 'أنت', t_remove: 'إزالة', t_removed: 'تمت الإزالة', t_rm_q: 'إزالة %s من الفريق؟ سيفقد الوصول إلى لوحة التحكم.', t_invited: 'تم إرسال دعوة إلى %s بدور %r. يجب أن يفتح رسالة Supabase (وراجع Spam) ويختار كلمة مرور.', t_updated: 'لدى %s حساب بالفعل: أصبح الآن %r ويمكنه تسجيل الدخول.', ro_note: 'لديك صلاحية المشاهدة فقط. اطلب من المسؤول إذا احتجت لتغيير شيء.', inv_h: 'أهلًا بك! اختر كلمة المرور', inv_p: 'تمت دعوتك إلى لوحة تحكم عيادة تنفّس بسهولة. استخدم ١٠ أحرف على الأقل.' });
   Object.assign(M.en, { reset_sent: 'Done. If this email belongs to an admin, a reset link is on its way. Open the NEWEST email from Supabase (check Spam) and click the link.', pw_saved: 'Password saved. Welcome back!', reset_bad: 'This reset link has expired or was already used. Ask for a new one.' });
   Object.assign(M.ar, { reset_sent: 'تم. إذا كان هذا البريد لحساب مسؤول فسيصلك رابط إعادة التعيين. افتح أحدث رسالة من Supabase (وراجع Spam) واضغط الرابط.', pw_saved: 'تم حفظ كلمة المرور. أهلًا بعودتك!', reset_bad: 'انتهت صلاحية رابط إعادة التعيين أو تم استخدامه. اطلب رابطًا جديدًا.' });
   var m = function (k) { return M[lang][k] || k; };
@@ -101,7 +107,7 @@
     $$('[data-t]').forEach(function (el) { var k = el.getAttribute('data-t'); el.textContent = (l === 'ar' ? AR_T[k] : EN_T[k]) || EN_T[k]; });
     $$('[data-lang-toggle]').forEach(function (b) { b.textContent = l === 'ar' ? 'English' : 'العربية'; });
     if (lastStats) renderStats(lastStats);
-    if (sb && !$('#app').hidden) { loadNews(); loadPhotos(); renderSubs(); if (hoursState) renderWeek(); renderClosed(); if (acctUser) renderAccount(); }
+    if (sb && !$('#app').hidden) { loadNews(); loadPhotos(); renderSubs(); if (hoursState) renderWeek(); renderClosed(); if (acctUser) renderAccount(); if (ROLE) { applyRole(); renderTeam(); } }
   }
   $$('[data-lang-toggle]').forEach(function (b) { b.addEventListener('click', function () { setLang(lang === 'ar' ? 'en' : 'ar'); }); });
 
@@ -115,14 +121,15 @@
   setLang(lang);
   if (!cfg.url || !cfg.key || !window.supabase) { $('#scrSetup').hidden = false; return; }
   sb = window.supabase.createClient(cfg.url, cfg.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'implicit' } });
-  var recovering = /type=recovery/.test(location.hash);
+  var recovering = /type=(recovery|invite)/.test(location.hash), inviting = /type=invite/.test(location.hash);
   var recoveryErr = /error_code=|error=/.test(location.hash);
   sb.auth.onAuthStateChange(function (ev, session) {
     if (ev === 'PASSWORD_RECOVERY') { recovering = true; showReset(); return; }
     if (ev === 'SIGNED_IN' && session && $('#app').hidden && !recovering) enter(session.user);
+    if (ev === 'SIGNED_IN' && session && inviting && recovering) showReset();
   });
   function showCard(id) { ['loginForm', 'forgotForm', 'resetForm'].forEach(function (x) { $('#' + x).hidden = x !== id; }); }
-  function showReset() { $('#app').hidden = true; $('#scrLogin').hidden = false; showCard('resetForm'); $('#resetForm').pw1.focus(); }
+  function showReset() { $('#app').hidden = true; $('#scrLogin').hidden = false; showCard('resetForm'); if (inviting) { $('#resetForm h1').textContent = m('inv_h'); $('#resetForm p.muted').textContent = m('inv_p'); } $('#resetForm').pw1.focus(); }
 
   function showLogin(msg) { $('#app').hidden = true; $('#scrLogin').hidden = false; showCard('loginForm'); $('#loginMsg').textContent = msg || ''; }
   function enter(user) {
@@ -131,7 +138,7 @@
       try { localStorage.setItem('be-notrack', '1'); } catch (e) {}
       $('#scrLogin').hidden = true; $('#app').hidden = false;
       ME = user.email || ''; $('#whoami').textContent = m('signed') + ME;
-      loadStats(); loadNews(); loadPhotos(); loadSettings(); loadSubs(); loadHours(); loadAnn(); loadAccount();
+      loadRole(function () { loadStats(); loadNews(); loadPhotos(); loadSettings(); if (can('supervisor')) loadSubs(); loadHours(); loadAnn(); loadAccount(); });
     });
   }
   sb.auth.getSession().then(function (r) {
@@ -210,6 +217,76 @@
   });
   $('#signOut').addEventListener('click', function () { sb.auth.signOut().then(function () { showLogin(); }); });
 
+
+  /* ---------- roles & team ---------- */
+  var ROLE = '', RANK = { owner: 4, admin: 3, supervisor: 2, viewer: 1 };
+  var can = function (min) { return (RANK[ROLE] || 0) >= RANK[min]; };
+  function applyRole() {
+    document.body.setAttribute('data-role', ROLE);
+    var b = $('#myRole'); b.className = 'rb r-' + ROLE; b.textContent = ROLE ? m('r_' + ROLE) : '';
+    var lock = function (sel, off) { $$(sel + ' input,' + sel + ' select,' + sel + ' textarea,' + sel + ' button').forEach(function (el) { el.disabled = off; }); };
+    lock('.edit-sup', !can('supervisor')); lock('.edit-adm', !can('admin'));
+    var note = $('#roNote');
+    if (!note) { note = document.createElement('p'); note.id = 'roNote'; note.className = 'ro-note'; $('.main').insertBefore(note, $('.main').firstChild); }
+    note.hidden = can('supervisor'); note.textContent = m('ro_note');
+    var sel = $('#teamRole');
+    if (sel) {
+      sel.innerHTML = ['viewer', 'supervisor', 'admin', 'owner'].filter(function (r) { return r !== 'owner' || ROLE === 'owner'; })
+        .map(function (r) { return '<option value="' + r + '"' + (r === 'supervisor' ? ' selected' : '') + '>' + esc(m('r_' + r)) + '</option>'; }).join('');
+    }
+    var on = $('.tabs button.on');
+    if (on && getComputedStyle(on).display === 'none') $('.tabs button[data-tab=dash]').click();
+  }
+  function loadRole(then) {
+    sb.rpc('my_role').then(function (r) { ROLE = (r && r.data) || 'viewer'; applyRole(); if (then) then(); if (can('admin')) loadTeam(); });
+  }
+  var teamRows = [];
+  function loadTeam() {
+    if (!can('admin')) return;
+    sb.rpc('team_list').then(function (r) { if (r.error) return fail(r.error); teamRows = r.data || []; renderTeam(); });
+  }
+  function renderTeam() {
+    var f = function (t) { return t ? new Date(t).toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Cairo' }) : '—'; };
+    var editable = function (x) { return !x.is_me && (ROLE === 'owner' || x.role !== 'owner'); };
+    var opts = function (cur) {
+      return ['viewer', 'supervisor', 'admin', 'owner'].filter(function (r) { return r !== 'owner' || ROLE === 'owner'; })
+        .map(function (r) { return '<option value="' + r + '"' + (r === cur ? ' selected' : '') + '>' + esc(m('r_' + r)) + '</option>'; }).join('');
+    };
+    $('#teamRows').innerHTML = teamRows.map(function (x) {
+      var role = editable(x) ? '<select data-uid="' + x.user_id + '" aria-label="' + esc(m('role')) + '">' + opts(x.role) + '</select>' : '<span class="rb r-' + x.role + '">' + esc(m('r_' + x.role)) + '</span>';
+      var st = x.confirmed ? '<span class="pill">' + esc(m('t_active')) + '</span>' : '<span class="pill off">' + esc(m('t_pending')) + '</span>';
+      var del = editable(x) ? '<button class="btn sm danger" type="button" data-rm="' + x.user_id + '" data-em="' + esc(x.email) + '">' + esc(m('t_remove')) + '</button>' : '';
+      return '<tr><td dir="ltr">' + esc(x.email) + (x.is_me ? '<span class="you">(' + esc(m('t_you')) + ')</span>' : '') + '</td><td>' + role + '</td><td>' + st + '</td><td>' + esc(f(x.last_sign_in_at)) + '</td><td>' + del + '</td></tr>';
+    }).join('');
+  }
+  $('#teamRows').addEventListener('change', function (e) {
+    var s = e.target.closest('select[data-uid]'); if (!s) return;
+    sb.rpc('team_set_role', { p_user: s.dataset.uid, p_role: s.value }).then(function (r) { if (r.error) { fail(r.error); return loadTeam(); } toast(m('saved')); loadTeam(); });
+  });
+  $('#teamRows').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-rm]'); if (!b) return;
+    if (!confirm(m('t_rm_q').replace('%s', b.dataset.em))) return;
+    sb.rpc('team_remove', { p_user: b.dataset.rm }).then(function (r) { if (r.error) return fail(r.error); toast(m('t_removed')); loadTeam(); });
+  });
+  $('#teamReload').addEventListener('click', loadTeam);
+  $('#teamForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = e.target, msg = $('#teamMsg'), btn = $('button[type=submit]', f), email = f.email.value.trim().toLowerCase(), role = f.role.value;
+    msg.className = 'form-msg';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.className = 'form-msg err'; msg.textContent = m('bad_email'); return; }
+    btn.disabled = true; msg.textContent = m('sending');
+    sb.auth.getSession().then(function (s) {
+      var tok = s.data && s.data.session && s.data.session.access_token;
+      return fetch(cfg.url.replace(/\/$/, '') + '/functions/v1/team-invite', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cfg.key, Authorization: 'Bearer ' + tok }, body: JSON.stringify({ email: email, role: role }) })
+        .then(function (r) { return r.json(); });
+    }).then(function (j) {
+      btn.disabled = false;
+      if (!j || !j.ok) { msg.className = 'form-msg err'; msg.textContent = (j && j.error) || m('err'); return; }
+      msg.className = 'form-msg ok'; msg.textContent = (j.invited ? m('t_invited') : m('t_updated')).replace('%s', email).replace('%r', m('r_' + j.role));
+      f.email.value = ''; loadTeam();
+    }).catch(function (er) { btn.disabled = false; msg.className = 'form-msg err'; msg.textContent = m('err') + (er && er.message || er); });
+  });
+
   /* ---------- tabs ---------- */
   $$('.tabs button').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -218,6 +295,7 @@
       if (b.dataset.tab === 'dash') loadStats();
       if (b.dataset.tab === 'subs') loadSubs();
       if (b.dataset.tab === 'account') loadAccount();
+      if (b.dataset.tab === 'team') loadTeam();
     });
   });
 
