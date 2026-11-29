@@ -381,3 +381,12 @@ a.nb-item:hover{color:#9fdc7b;text-decoration:underline}
 .us-spin{width:30px;height:30px;border-radius:50%;border:3px solid rgba(12,42,77,.15);border-top-color:var(--green);animation:usSpin .8s linear infinite}
 @keyframes usSpin{to{transform:rotate(360deg)}}
 .us-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+
+/* newsletter: consent box sits above the button and glows when missed */
+.nl-consent{padding:10px 12px;border-radius:12px;border:1.5px solid transparent;transition:border-color .2s,background .2s}
+.nl-consent input{width:20px;height:20px;margin-top:1px}
+.nl-consent.need{border-color:#ff6b6b;background:rgba(255,107,107,.12);animation:nlShake .45s}
+@keyframes nlShake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.nl-submit{margin-top:12px}
+@media (max-width:860px){.nl-submit{width:100%;justify-content:center}}
+@media (prefers-reduced-motion:reduce){.nl-consent.need{animation:none}}

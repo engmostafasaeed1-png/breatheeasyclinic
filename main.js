@@ -392,11 +392,17 @@ function nlPopup(kind, addr) {
   var f = document.getElementById('nlForm'); if (!f) return;
   var C = window.CLINIC || {}, S = C.s || {}, msg = document.getElementById('nlMsg');
   var btn = f.querySelector('button[type=submit] span');
+  var consent = f.querySelector('.nl-consent');
+  f.consent.addEventListener('change', function () { if (f.consent.checked) { consent.classList.remove('need'); if (/err/.test(msg.className)) msg.textContent = ''; } });
   f.addEventListener('submit', function (e) {
     e.preventDefault();
     var email = f.email.value.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || !f.consent.checked) {
-      msg.className = 'nl-msg err'; msg.textContent = S.nl_bad; return;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      msg.className = 'nl-msg err'; msg.textContent = S.nl_bad_email || S.nl_bad; f.email.focus(); return;
+    }
+    if (!f.consent.checked) {
+      consent.classList.remove('need'); void consent.offsetWidth; consent.classList.add('need');
+      msg.className = 'nl-msg err'; msg.textContent = S.nl_need_consent || S.nl_bad; f.consent.focus(); return;
     }
     if (f._honey.value) return;
     var cfg = window.BE_SUPA || {};
