@@ -393,6 +393,7 @@ function nlPopup(kind, addr) {
   var C = window.CLINIC || {}, S = C.s || {}, msg = document.getElementById('nlMsg');
   var btn = f.querySelector('button[type=submit] span');
   var consent = f.querySelector('.nl-consent');
+  var t0 = Date.now();
   f.consent.addEventListener('change', function () { if (f.consent.checked) { consent.classList.remove('need'); if (/err/.test(msg.className)) msg.textContent = ''; } });
   f.addEventListener('submit', function (e) {
     e.preventDefault();
@@ -404,7 +405,7 @@ function nlPopup(kind, addr) {
       consent.classList.remove('need'); void consent.offsetWidth; consent.classList.add('need');
       msg.className = 'nl-msg err'; msg.textContent = S.nl_need_consent || S.nl_bad; f.consent.focus(); return;
     }
-    if (f._honey.value) return;
+    if (Date.now() - t0 < 1500) return;   /* bots submit instantly; people can't (autofill-safe, unlike a hidden field) */
     var cfg = window.BE_SUPA || {};
     if (!cfg.url || !cfg.key) { msg.className = 'nl-msg err'; msg.textContent = S.nl_err; return; }
     var lang = document.documentElement.lang === 'ar' ? 'ar' : 'en';
