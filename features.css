@@ -390,3 +390,8 @@ a.nb-item:hover{color:#9fdc7b;text-decoration:underline}
 .nl-submit{margin-top:12px}
 @media (max-width:860px){.nl-submit{width:100%;justify-content:center}}
 @media (prefers-reduced-motion:reduce){.nl-consent.need{animation:none}}
+
+/* footer: admin login button */
+.foot-admin{display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.22);color:inherit;font-size:.8rem;text-decoration:none;opacity:.85;transition:opacity .2s,background .2s,border-color .2s}
+.foot-admin:hover,.foot-admin:focus-visible{opacity:1;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.45)}
+.foot-admin svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}

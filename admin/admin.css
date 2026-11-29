@@ -205,3 +205,11 @@ textarea{resize:vertical}
 .acct dt{color:var(--muted);font-size:.88rem}
 .acct dd{margin:0;font-weight:500}
 @media (max-width:760px){.wrow{grid-template-columns:1fr 1fr}.wrow .dn{grid-column:1/-1}.closed-item{flex-wrap:wrap}}
+
+/* sign-in: password first, forgot link, reset screens */
+.pw-field{display:flex;flex-direction:column;gap:6px}
+.pw-field .forgot{align-self:flex-end;font-size:.85rem}
+.show-pw{display:flex;align-items:center;gap:8px;font-size:.88rem;cursor:pointer}
+.show-pw input{width:16px;height:16px}
+.pw-box{border-top:1px solid var(--line);padding-top:12px}
+.login-card label.show-pw{flex-direction:row;align-items:center;justify-content:flex-start;gap:8px}

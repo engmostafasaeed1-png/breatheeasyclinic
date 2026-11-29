@@ -46,6 +46,11 @@
   };
   var EN_T = {};
   $$('[data-t]').forEach(function (el) { EN_T[el.getAttribute('data-t')] = el.textContent; });
+  Object.assign(AR_T, {
+    forgot: 'نسيت كلمة المرور؟', use_link: 'تسجيل الدخول برابط على البريد بدلًا من ذلك',
+    forgot_h: 'إعادة تعيين كلمة المرور', forgot_p: 'اكتب بريد المسؤول، وسنرسل لك رابطًا لاختيار كلمة مرور جديدة.', send_reset: 'إرسال رابط إعادة التعيين', back_signin: '→ الرجوع لتسجيل الدخول',
+    reset_h: 'اختر كلمة مرور جديدة', reset_p: 'استخدم ١٠ أحرف على الأقل. سيتم تسجيل دخولك مباشرة بعد الحفظ.', new_pw: 'كلمة المرور الجديدة', new_pw2: 'أعد كتابة كلمة المرور الجديدة', show_pw: 'إظهار كلمة المرور', save_pw: 'حفظ كلمة المرور الجديدة'
+  });
   var M = {
     en: { bad_login: 'Email or password is incorrect.', not_admin: 'Signed in, but this account is not an admin yet. Ask your web developer to activate it.', need_email: 'Type your email address first.', link_sent2: 'Done. Open the NEWEST email from Supabase (check Spam) and click its link within a few minutes.', need_code: 'Type the 6-digit code from the email.', bad_code: 'That code is wrong or expired. Request a new email.', sending: 'Sending…', link_sent: 'Done. Check your email (and Spam): click the link, or type the code below.', saved: 'Saved', deleted: 'Deleted', err: 'Something went wrong: ',
       live: 'Online now', today: 'Visitors today', views_today: 'page views', period_v: 'Visitors', period_p: 'Page views', newv: 'New visitors', all: 'All time',
@@ -86,6 +91,9 @@
   };
   var lang = 'en';
   try { lang = localStorage.getItem('be-admin-lang') || ((navigator.language || '').slice(0, 2) === 'ar' ? 'ar' : 'en'); } catch (e) {}
+  var qLang = (location.search.match(/[?&]lang=(en|ar)\b/) || [])[1]; if (qLang) lang = qLang;
+  Object.assign(M.en, { reset_sent: 'Done. If this email belongs to an admin, a reset link is on its way. Open the NEWEST email from Supabase (check Spam) and click the link.', pw_saved: 'Password saved. Welcome back!', reset_bad: 'This reset link has expired or was already used. Ask for a new one.' });
+  Object.assign(M.ar, { reset_sent: 'تم. إذا كان هذا البريد لحساب مسؤول فسيصلك رابط إعادة التعيين. افتح أحدث رسالة من Supabase (وراجع Spam) واضغط الرابط.', pw_saved: 'تم حفظ كلمة المرور. أهلًا بعودتك!', reset_bad: 'انتهت صلاحية رابط إعادة التعيين أو تم استخدامه. اطلب رابطًا جديدًا.' });
   var m = function (k) { return M[lang][k] || k; };
   function setLang(l) {
     lang = l; try { localStorage.setItem('be-admin-lang', l); } catch (e) {}
@@ -107,9 +115,16 @@
   setLang(lang);
   if (!cfg.url || !cfg.key || !window.supabase) { $('#scrSetup').hidden = false; return; }
   sb = window.supabase.createClient(cfg.url, cfg.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'implicit' } });
-  sb.auth.onAuthStateChange(function (ev, session) { if (ev === 'SIGNED_IN' && session && $('#app').hidden) enter(session.user); });
+  var recovering = /type=recovery/.test(location.hash);
+  var recoveryErr = /error_code=|error=/.test(location.hash);
+  sb.auth.onAuthStateChange(function (ev, session) {
+    if (ev === 'PASSWORD_RECOVERY') { recovering = true; showReset(); return; }
+    if (ev === 'SIGNED_IN' && session && $('#app').hidden && !recovering) enter(session.user);
+  });
+  function showCard(id) { ['loginForm', 'forgotForm', 'resetForm'].forEach(function (x) { $('#' + x).hidden = x !== id; }); }
+  function showReset() { $('#app').hidden = true; $('#scrLogin').hidden = false; showCard('resetForm'); $('#resetForm').pw1.focus(); }
 
-  function showLogin(msg) { $('#app').hidden = true; $('#scrLogin').hidden = false; $('#loginMsg').textContent = msg || ''; }
+  function showLogin(msg) { $('#app').hidden = true; $('#scrLogin').hidden = false; showCard('loginForm'); $('#loginMsg').textContent = msg || ''; }
   function enter(user) {
     sb.rpc('is_admin').then(function (r) {
       if (r.error || r.data !== true) { var em = user.email || ''; sb.auth.signOut(); showLogin(m('not_admin') + ' (' + em + ')'); return; }
@@ -119,18 +134,58 @@
       loadStats(); loadNews(); loadPhotos(); loadSettings(); loadSubs(); loadHours(); loadAnn(); loadAccount();
     });
   }
-  sb.auth.getSession().then(function (r) { var s = r.data && r.data.session; if (s) enter(s.user); else showLogin(); });
+  sb.auth.getSession().then(function (r) {
+    var s = r.data && r.data.session;
+    if (recovering && s) showReset();
+    else if (s) enter(s.user);
+    else { showLogin(recoveryErr ? m('reset_bad') : ''); if (recoveryErr) { $('#loginMsg').className = 'form-msg err'; history.replaceState(null, '', location.pathname + location.search); } }
+  });
+
+  /* forgot password -> email with a reset link -> back here with type=recovery -> choose a new password */
+  $('#forgotBtn').addEventListener('click', function () {
+    var em = $('#loginForm').email.value.trim(); showCard('forgotForm');
+    var f = $('#forgotForm'); f.email.value = em; $('#forgotMsg').textContent = ''; (em ? $('button[type=submit]', f) : f.email).focus();
+  });
+  $('#backLogin').addEventListener('click', function () { showCard('loginForm'); });
+  $('#forgotForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = e.target, email = f.email.value.trim(), msg = $('#forgotMsg'), btn = $('button[type=submit]', f);
+    msg.className = 'form-msg';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.className = 'form-msg err'; msg.textContent = m('need_email'); f.email.focus(); return; }
+    btn.disabled = true; msg.textContent = m('sending');
+    sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/admin/' }).then(function (r) {
+      btn.disabled = false;
+      if (r.error) { msg.className = 'form-msg err'; msg.textContent = m('err') + r.error.message; return; }
+      msg.className = 'form-msg ok'; msg.textContent = m('reset_sent');
+    });
+  });
+  $('#showPw').addEventListener('change', function () { var t = this.checked ? 'text' : 'password'; var f = $('#resetForm'); f.pw1.type = t; f.pw2.type = t; });
+  $('#resetForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = e.target, a = f.pw1.value, b = f.pw2.value, msg = $('#resetMsg'), btn = $('button[type=submit]', f);
+    msg.className = 'form-msg err';
+    if (a.length < 10) { msg.textContent = m('pw_short'); f.pw1.focus(); return; }
+    if (a !== b) { msg.textContent = m('pw_mismatch'); f.pw2.focus(); return; }
+    btn.disabled = true; msg.className = 'form-msg'; msg.textContent = m('sending');
+    sb.auth.updateUser({ password: a }).then(function (r) {
+      btn.disabled = false;
+      if (r.error) { msg.className = 'form-msg err'; msg.textContent = m('err') + r.error.message; return; }
+      f.pw1.value = ''; f.pw2.value = ''; recovering = false; history.replaceState(null, '', location.pathname + location.search);
+      toast(m('pw_saved')); enter(r.data.user);
+    });
+  });
 
   $('#loginForm').addEventListener('submit', function (e) {
     e.preventDefault();
-    var f = e.target, btn = $('button[type=submit]', f); btn.disabled = true; $('#loginMsg').textContent = '';
+    var f = e.target, btn = $('button[type=submit]', f);
+    if (!f.email.value.trim() || !f.password.value) { $('#loginMsg').className = 'form-msg err'; $('#loginMsg').textContent = m('bad_login'); return; }
+    btn.disabled = true; $('#loginMsg').className = 'form-msg err'; $('#loginMsg').textContent = '';
     sb.auth.signInWithPassword({ email: f.email.value.trim(), password: f.password.value }).then(function (r) {
       btn.disabled = false; f.password.value = '';
       if (r.error) { $('#loginMsg').textContent = m('bad_login'); return; }
       enter(r.data.user);
     });
   });
-  EN_T.send_link = 'Email me a sign-in link'; EN_T.use_pw = 'Sign in with a password instead';
   $('#linkBtn').addEventListener('click', function () {
     var f = $('#loginForm'), email = f.email.value.trim(), btn = $('#linkBtn'), msg = $('#loginMsg');
     msg.className = 'form-msg';
@@ -139,7 +194,7 @@
     sb.auth.signInWithOtp({ email: email, options: { emailRedirectTo: location.origin + '/admin/', shouldCreateUser: true } }).then(function (r) {
       btn.disabled = false;
       if (r.error) { msg.className = 'form-msg err'; msg.textContent = m('err') + r.error.message; return; }
-      msg.className = 'form-msg ok'; msg.textContent = m('link_sent2');
+      msg.className = 'form-msg ok'; msg.textContent = m('link_sent2'); $('#codeBox').hidden = false;
     });
   });
   EN_T.code_lbl = 'Or type the 6-digit code from the email'; EN_T.code_btn = 'Sign in with code';
