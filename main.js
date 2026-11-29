@@ -18,11 +18,12 @@
   if (intro) {
     if (root.classList.contains('has-intro')) {
       var iv = intro.querySelector('.intro-video'), introMs = 3300;
-      var saveData = navigator.connection && navigator.connection.saveData;
-      if (iv && !saveData) {
+      var nc = navigator.connection || {}, fast = !nc.saveData && (!nc.effectiveType || nc.effectiveType === '4g');
+      if (iv && fast) {
+        iv.preload = 'auto'; iv.load();
         iv.play().then(function () { intro.classList.add('has-video'); }).catch(function () {});
-        introMs = 6200;
-      } else if (iv) { iv.remove(); }
+        introMs = 4800;
+      } else if (iv) { iv.remove(); introMs = 2400; }
       setTimeout(endIntro, introMs);
       $('.intro-skip', intro).addEventListener('click', endIntro);
       document.addEventListener('keydown', function k(e) { if (e.key === 'Escape') { endIntro(); document.removeEventListener('keydown', k); } });
@@ -325,6 +326,15 @@
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (en) { en.forEach(function (e) { if (e.isIntersecting) v.play().catch(function () {}); else v.pause(); }); }).observe(v);
   }
+})();
+
+/* ---------- 8b. Lazy video covers and map ---------- */
+(function () {
+  var lazy = [].slice.call(document.querySelectorAll('video[data-poster], iframe[data-src]'));
+  function put(el) { if (el.dataset.poster) { el.poster = el.dataset.poster; el.removeAttribute('data-poster'); } if (el.dataset.src) { el.src = el.dataset.src; el.removeAttribute('data-src'); } }
+  if (!('IntersectionObserver' in window)) { lazy.forEach(put); return; }
+  var io = new IntersectionObserver(function (en) { en.forEach(function (e) { if (e.isIntersecting) { put(e.target); io.unobserve(e.target); } }); }, { rootMargin: '600px 0px' });
+  lazy.forEach(function (el) { io.observe(el); });
 })();
 
 /* ---------- 9. Section background videos ---------- */
