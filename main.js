@@ -243,7 +243,7 @@
   if (planner) {
     planner.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.type) { state.type = b.dataset.type; if (state.type === 'bronch') { state.doc = 'hedya'; go(3); } else go(2); }
+      if (b.dataset.type) { state.type = b.dataset.type; if (state.type === 'bronch') { state.doc = 'wael'; go(3); } else go(2); }
       else if (b.dataset.doc) { state.doc = b.dataset.doc; go(3); }
       else if (b.dataset.sess) { state.sess = state._list[+b.dataset.sess]; go(4); }
       else if (b.dataset.act === 'back') { go(state.step === 3 && state.type === 'bronch' ? 1 : state.step - 1); }
