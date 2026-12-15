@@ -12,7 +12,7 @@
     h1: 'احجز موعدًا', lead: 'اختر الطبيب، ثم زيارة في العيادة أو مكالمة فيديو، والموعد المناسب.',
     m_clinic: 'في العيادة', m_clinic_d: 'THE CLINICS، التجمع الخامس', m_video: 'مكالمة فيديو', m_video_d: 'من البيت عبر الموبايل أو الكمبيوتر', no_video: 'مكالمات الفيديو غير متاحة مع هذا الطبيب حاليًا.', vhrs: 'فيديو: ',
     where_video: 'مكالمة فيديو (الرابط في صفحة حجزك)', pay_video: 'لا يوجد دفع عبر الإنترنت حاليًا. ستتواصل معك العيادة بخصوص الرسوم وطريقة الدفع.',
-    join: 'ادخل مكالمة الفيديو', join_soon: 'يظهر زر الدخول هنا قبل موعدك بـ ١٥ دقيقة. افتح هذه الصفحة في وقتها.', join_tips: 'استخدم Chrome أو Safari، واسمح بالكاميرا والميكروفون، واجلس في مكان هادئ. على الموبايل يمكنك أيضًا استخدام تطبيق Jitsi Meet.', join_wait: 'إذا ظهرت رسالة بانتظار المضيف، سيُدخلك الطبيب خلال لحظات.', join_over: 'انتهى وقت هذه المكالمة.',
+    join: 'ادخل مكالمة الفيديو', join_soon: 'تفتح المكالمة على موقعنا قبل موعدك بـ ١٥ دقيقة. احفظ هذا الرابط أو أضفه إلى التقويم.', join_tips: 'استخدم Chrome أو Safari، واسمح بالكاميرا والميكروفون، واجلس في مكان هادئ.', join_wait: 'إذا ظهرت رسالة بانتظار المضيف، سيُدخلك الطبيب خلال لحظات.', join_over: 'انتهى وقت هذه المكالمة.',
     done_p_video: 'سيظهر زر الدخول إلى المكالمة في هذه الصفحة قبل موعدك بـ ١٥ دقيقة. احفظ الرابط بالأسفل.',
     s1: 'اختر الطبيب', s2: 'نوع الزيارة', s3: 'اختر اليوم والوقت', s4: 'بياناتك',
     first: 'كشف جديد', first_d: 'زيارة أولى أو مشكلة جديدة', fu: 'متابعة', fu_d: 'لمراجعة نتيجة أو علاج سابق', min: 'دقيقة',
@@ -40,7 +40,7 @@
     h1: 'Book a visit', lead: 'Choose your doctor, a clinic visit or a video call, and a time that suits you.',
     m_clinic: 'At the clinic', m_clinic_d: 'THE CLINICS, Fifth Settlement', m_video: 'Video call', m_video_d: 'From home, on your phone or computer', no_video: 'Video calls are not available with this doctor yet.', vhrs: 'Video: ',
     where_video: 'Video call (link on your booking page)', pay_video: 'No online payment yet. The clinic will contact you about the fee and how to pay.',
-    join: 'Join the video call', join_soon: 'The join button appears here 15 minutes before your visit. Open this page at that time.', join_tips: 'Use Chrome or Safari, allow the camera and microphone, and sit somewhere quiet. On a phone you can also use the Jitsi Meet app.', join_wait: 'If you see "waiting for the host", the doctor will let you in shortly.', join_over: 'This call has ended.',
+    join: 'Join the video call', join_soon: 'The call opens on our website 15 minutes before your visit. Keep this link or add it to your calendar.', join_tips: 'Use Chrome or Safari, allow the camera and microphone, and sit somewhere quiet.', join_wait: 'If you see "waiting for the host", the doctor will let you in shortly.', join_over: 'This call has ended.',
     done_p_video: 'The button to join the call appears on this page 15 minutes before your visit. Keep the link below.',
     s1: 'Choose your doctor', s2: 'Type of visit', s3: 'Pick a day and time', s4: 'Your details',
     first: 'New consultation', first_d: 'First visit or a new problem', fu: 'Follow-up', fu_d: 'To review results or treatment', min: 'min',
@@ -109,14 +109,17 @@
     return Object.keys(groups).map(function (k) { var p = k.split('-'); return groups[k].join(T.and) + (AR ? ' من ' + hm(p[0]) + ' إلى ' + hm(p[1]) : ' ' + hm(p[0]) + '–' + hm(p[1])); }).join(' · ');
   }
 
+  function callLink(b) { return location.origin + (AR ? '/ar' : '') + '/call/?t=' + b.token; }
+
   /* ---------- .ics calendar file ---------- */
   function ics(b) {
     var z = function (iso) { return new Date(iso).toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''); };
     var txt = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Breathe Easy Clinic//Booking//EN', 'BEGIN:VEVENT',
       'UID:' + b.token + '@breatheeasyclinic.com', 'DTSTAMP:' + z(new Date().toISOString()), 'DTSTART:' + z(b.starts_at), 'DTEND:' + z(b.ends_at),
       'SUMMARY:' + (AR ? 'موعد عيادة تنفّس بسهولة – ' : 'Breathe Easy Clinic – ') + T[b.doctor_id],
-      (isV(b.visit_type) ? 'LOCATION:' + (AR ? 'مكالمة فيديو' : 'Video call') : 'LOCATION:THE CLINICS\\, Clinic 311\\, South 90th Street\\, Fifth Settlement\\, New Cairo'),
-      'DESCRIPTION:' + location.href.split('?')[0] + '?t=' + b.token,
+      (isV(b.visit_type) ? 'LOCATION:' + callLink(b) : 'LOCATION:THE CLINICS\\, Clinic 311\\, South 90th Street\\, Fifth Settlement\\, New Cairo'),
+      'DESCRIPTION:' + (isV(b.visit_type) ? (AR ? 'رابط مكالمة الفيديو: ' : 'Video call link: ') + callLink(b) + '\\n' : '') + location.href.split('?')[0] + '?t=' + b.token,
+      (isV(b.visit_type) ? 'URL:' + callLink(b) : 'URL:' + location.href.split('?')[0] + '?t=' + b.token),
       'BEGIN:VALARM', 'TRIGGER:-PT2H', 'ACTION:DISPLAY', 'DESCRIPTION:Breathe Easy Clinic', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([txt], { type: 'text/calendar' }));
@@ -304,9 +307,9 @@
       (b.amount_cents ? '<dt>' + esc(T.pay) + '</dt><dd>' + esc(money(b.amount_cents)) + (b.paid_at ? ' · ' + esc(T.paid) : '') + '</dd>' : '') +
       '<dt>&nbsp;</dt><dd><span class="bk-status' + (live ? '' : ' off') + '">' + esc(T['st_' + st] || st) + '</span></dd></dl></div>' +
       (st === 'held' ? '<div class="bk-card bk-pay"><p class="bk-small">' + esc(T.pay_p) + '</p><p class="bk-left">' + esc(T.pay_left) + ' <b id="bkLeft">—</b></p><button type="button" class="bk-btn" id="bkPay">' + esc(T.pay_now) + ' · ' + esc(money(b.amount_cents)) + '</button><p class="bk-msg" id="bkPayMsg" hidden></p></div>' : '') +
-      (b.video && live ? '<div class="bk-card bk-join">' + (b.video_url && /^https:\/\/meet\.jit\.si\//.test(b.video_url)
-          ? '<a class="bk-btn" href="' + esc(b.video_url) + '" target="_blank" rel="noopener">' + esc(T.join) + '</a><p class="bk-small">' + esc(T.join_wait) + '</p>'
-          : '<p class="bk-small"><b>' + esc(Date.now() > Date.parse(b.ends_at) + 3600000 ? T.join_over : T.join_soon) + '</b></p>') +
+      (b.video && live ? '<div class="bk-card bk-join">' + (Date.now() > Date.parse(b.ends_at) + 3600000
+          ? '<p class="bk-small"><b>' + esc(T.join_over) + '</b></p>'
+          : '<a class="bk-btn" href="' + esc(callLink(b)) + '">' + esc(T.join) + '</a><p class="bk-small"><b>' + esc(b.video_url ? T.join_wait : T.join_soon) + '</b></p>') +
         '<p class="bk-small">' + esc(T.join_tips) + '</p></div>' : '') +
       (fresh && b.email && st !== 'held' ? '<p class="bk-small">' + esc(T.mail_note) + '</p>' : '') +
       '<div class="bk-card" style="display:flex;flex-direction:column;gap:8px"><span class="bk-small">' + esc(T.link) + '</span><div class="bk-link"><label class="vh" for="bkUrl">' + esc(T.link) + '</label><input id="bkUrl" readonly value="' + esc(url) + '"><button type="button" class="bk-btn ghost" id="bkCopy" style="min-height:44px">' + esc(T.copy) + '</button></div></div>' +

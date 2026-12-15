@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="admin.css?v=10">
+<link rel="stylesheet" href="admin.css?v=11">
 </head>
 <body>
 
@@ -202,6 +202,8 @@
         <p class="muted small" data-t="vid_p">When each doctor takes video calls. Patients can only book these times online. Any part that falls inside the same doctor's clinic hours is left out automatically, so clinic and video visits never overlap.</p>
         <div class="week-grid" id="vidList"></div>
         <div class="actions" style="margin-top:0"><button class="btn sm ghost" type="button" id="addVid" data-t="vid_add">Add video time</button></div>
+        <label class="vprov"><span data-t="vprov">Video service</span><select id="vidProv"><option value="auto" data-t="vp_auto">Automatic</option><option value="daily">Daily</option><option value="jaas">Jitsi (8x8)</option><option value="jitsi" data-t="vp_free">Free Jitsi, opens in a new window</option></select></label>
+        <p class="muted small" data-t="vprov_p">Calls open inside breatheeasyclinic.com with Daily or Jitsi (8x8) once that service's key is set in Supabase. Automatic uses Daily first, then Jitsi (8x8). With no key set, calls open on free Jitsi in a new window.</p>
         <h2 data-t="closed_h">Clinic closed on these dates</h2>
         <p class="muted small" data-t="closed_p">For public holidays, travel or conferences. These days show as closed on the website and are skipped by the “open now” status and the planner.</p>
         <div id="closedList" class="list"></div>
@@ -319,8 +321,8 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="vendor/supabase.js?v=2.119.2"></script>
 <script src="../config.js?v=admin"></script>
-<script src="admin.js?v=12"></script>
+<script src="admin.js?v=13"></script>
 <script src="bookings.js?v=4"></script>
-<script src="schedule.js?v=3"></script>
+<script src="schedule.js?v=4"></script>
 </body>
 </html>

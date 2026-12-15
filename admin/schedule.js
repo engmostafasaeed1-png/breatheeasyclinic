@@ -31,10 +31,10 @@
       msg_cancel: 'Hello %name, your visit at Breathe Easy Clinic with %doc on %when is cancelled. To book another time: https://breatheeasyclinic.com/book/ or call 0150 751 8952.',
       d_wael: 'Dr. Wael Abdel Fattah', d_hedya: 'Dr. Hedya Said Mohammed',
       video: 'Video', vfirst: 'Video · New consultation', vfu: 'Video · Follow-up', vhours: 'Video hours',
-      start_call: 'Start video call', call_tip: 'Opens the private Jitsi room for this visit. The first time, Jitsi asks you to sign in (Google is fine) so you can open the room; the patient waits until you arrive.',
-      msg_remind_v: 'Hello %name, this is a reminder of your video call with %doc (Breathe Easy Clinic) on %when. 15 minutes before, open your booking page and tap "Join the video call": %link',
-      msg_moved_v: 'Hello %name, your video call with %doc (Breathe Easy Clinic) has moved to %when. Your booking page, where you join the call: %link',
-      msg_changed_v: 'Hello %name, your visit at Breathe Easy Clinic was updated: %type with %doc on %when. Your booking page: %link',
+      start_call: 'Start video call', call_tip: 'Opens the call for this visit on our website, in a new tab. The patient joins from the link in their email or WhatsApp.',
+      msg_remind_v: 'Hello %name, this is a reminder of your video call with %doc (Breathe Easy Clinic) on %when. Join here from 15 minutes before: %link',
+      msg_moved_v: 'Hello %name, your video call with %doc (Breathe Easy Clinic) has moved to %when. Join the call here: %link',
+      msg_changed_v: 'Hello %name, your visit at Breathe Easy Clinic was updated: %type with %doc on %when. Join the call here: %link',
       cal_h: 'Add your visits to your phone calendar', cal_p: 'Add this private link once. New, moved and cancelled visits then appear in your calendar by themselves. Only the patient\'s first name and the visit type are shown; tap a visit there to open the full details here.',
       cal_g: 'Google Calendar', cal_a: 'iPhone / Mac Calendar', cal_copy: 'Copy link', cal_copied: 'Link copied', cal_new: 'Make a new link', cal_new_q: 'Make a new link? The old link stops working and you will need to add the new one to your calendar again.',
       cal_note: 'Google Calendar refreshes every few hours; iPhone about every 15–60 minutes. Keep this link private: anyone with it can see your visit times. On Android, open Google Calendar on a computer once to add it, and it then shows on your phone.', not_found: 'This visit could not be found.'
@@ -59,10 +59,10 @@
       msg_cancel: 'أهلًا %name، تم إلغاء موعدك في عيادة تنفّس بسهولة مع %doc يوم %when. لحجز موعد آخر: https://breatheeasyclinic.com/ar/book/ أو اتصل على 01507518952.',
       d_wael: 'د. وائل عبد الفتاح', d_hedya: 'د. هدية سعيد محمد',
       video: 'فيديو', vfirst: 'فيديو · كشف جديد', vfu: 'فيديو · متابعة', vhours: 'مواعيد الفيديو',
-      start_call: 'ابدأ مكالمة الفيديو', call_tip: 'يفتح غرفة Jitsi الخاصة بهذه الزيارة. في أول مرة يطلب Jitsi تسجيل الدخول (حساب Google يكفي) لفتح الغرفة، وينتظر المريض حتى تدخل.',
-      msg_remind_v: 'أهلًا %name، نذكّرك بمكالمة الفيديو مع %doc (عيادة تنفّس بسهولة) يوم %when. قبل الموعد بـ ١٥ دقيقة افتح صفحة حجزك واضغط "ادخل مكالمة الفيديو": %link',
-      msg_moved_v: 'أهلًا %name، تم نقل مكالمة الفيديو مع %doc (عيادة تنفّس بسهولة) إلى %when. صفحة حجزك التي تدخل منها المكالمة: %link',
-      msg_changed_v: 'أهلًا %name، تم تحديث موعدك في عيادة تنفّس بسهولة: %type مع %doc يوم %when. صفحة حجزك: %link',
+      start_call: 'ابدأ مكالمة الفيديو', call_tip: 'يفتح مكالمة هذه الزيارة على موقعنا في نافذة جديدة. ينضم المريض من الرابط في بريده أو واتساب.',
+      msg_remind_v: 'أهلًا %name، نذكّرك بمكالمة الفيديو مع %doc (عيادة تنفّس بسهولة) يوم %when. ادخل من هنا قبل الموعد بـ ١٥ دقيقة: %link',
+      msg_moved_v: 'أهلًا %name، تم نقل مكالمة الفيديو مع %doc (عيادة تنفّس بسهولة) إلى %when. ادخل المكالمة من هنا: %link',
+      msg_changed_v: 'أهلًا %name، تم تحديث موعدك في عيادة تنفّس بسهولة: %type مع %doc يوم %when. ادخل المكالمة من هنا: %link',
       cal_h: 'أضف مواعيدك إلى تقويم الهاتف', cal_p: 'أضف هذا الرابط الخاص مرة واحدة، وبعدها تظهر المواعيد الجديدة والمنقولة والملغاة في تقويمك تلقائيًا. يظهر الاسم الأول للمريض ونوع الزيارة فقط، واضغط على الموعد هناك لفتح التفاصيل الكاملة هنا.',
       cal_g: 'تقويم Google', cal_a: 'تقويم iPhone / Mac', cal_copy: 'نسخ الرابط', cal_copied: 'تم نسخ الرابط', cal_new: 'إنشاء رابط جديد', cal_new_q: 'إنشاء رابط جديد؟ سيتوقف الرابط القديم وستحتاج لإضافة الجديد إلى تقويمك مرة أخرى.',
       cal_note: 'يتحدّث تقويم Google كل بضع ساعات، وiPhone كل ١٥–٦٠ دقيقة تقريبًا. حافظ على خصوصية الرابط: من يملكه يرى مواعيدك. على Android أضف الرابط مرة من تقويم Google على الكمبيوتر وسيظهر على هاتفك.', not_found: 'لم يتم العثور على هذا الموعد.'
@@ -89,7 +89,7 @@
   var fHour = function (min) { var d = new Date(Date.UTC(2020, 0, 1, Math.floor(min / 60), min % 60)); return d.toLocaleTimeString(LOC(), { timeZone: 'UTC', hour: 'numeric', hour12: true }); };
   var isV = function (t) { return /^video_/.test(t || ''); };
   var typeName = function (t) { return isV(t) ? (/followup$/.test(t) ? m('vfu') : m('vfirst')) : (t === 'clinic_first' ? m('first') : m('fu')); };
-  var callUrl = function (b) { return b.video_room ? 'https://meet.jit.si/' + encodeURIComponent(b.video_room) : ''; };
+  var callUrl = function (b) { return b.video_room ? '/call/?id=' + b.id : ''; };
 
   var myDoc = null, sched = { days: {}, closed: [], video: [] }, list = [], cur = dayStr(), mode = window.innerWidth < 760 ? 'day' : 'week', docF = '', showOff = false, built = false, timer = null, openId = null;
   var mayEdit = function (b) { return A.can('supervisor') || (myDoc && myDoc === b.doctor_id); };
@@ -104,7 +104,7 @@
   function waLink(b, kind) {
     var ar = b.lang === 'ar', T = M[ar ? 'ar' : 'en'];
     var when = new Date(b.starts_at).toLocaleString(ar ? 'ar-EG' : 'en-GB', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', hour12: true });
-    var v = isV(b.visit_type), link = 'https://breatheeasyclinic.com/' + (ar ? 'ar/' : '') + 'book/?t=' + b.token;
+    var v = isV(b.visit_type), link = 'https://breatheeasyclinic.com/' + (ar ? 'ar/' : '') + (v ? 'call/?t=' : 'book/?t=') + b.token;
     var msg = (v && T['msg_' + kind + '_v'] ? T['msg_' + kind + '_v'] : T['msg_' + kind]).replace('%name', b.patient_name).replace('%doc', T['d_' + b.doctor_id]).replace('%when', when)
       .replace('%type', v ? (/followup$/.test(b.visit_type) ? T.vfu : T.vfirst) : (b.visit_type === 'clinic_first' ? T.first : T.fu)).replace('%link', link);
     return 'https://wa.me/2' + b.phone + '?text=' + encodeURIComponent(msg);

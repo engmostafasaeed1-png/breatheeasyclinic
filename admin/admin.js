@@ -97,6 +97,9 @@
   try { lang = localStorage.getItem('be-admin-lang') || ((navigator.language || '').slice(0, 2) === 'ar' ? 'ar' : 'en'); } catch (e) {}
   var qLang = (location.search.match(/[?&]lang=(en|ar)\b/) || [])[1]; if (qLang) lang = qLang;
   Object.assign(M.en, { tab_schedule: 'Schedule' }); Object.assign(M.ar, { tab_schedule: 'الجدول' });
+  Object.assign(M.en, { vprov: 'Video service', vp_auto: 'Automatic', vp_free: 'Free Jitsi, opens in a new window', vprov_p: 'Calls open inside breatheeasyclinic.com with Daily or Jitsi (8x8) once that service\'s key is set in Supabase. Automatic uses Daily first, then Jitsi (8x8). With no key set, calls open on free Jitsi in a new window.' });
+  Object.assign(M.ar, { vprov: 'خدمة الفيديو', vp_auto: 'تلقائي', vp_free: 'Jitsi المجاني، يفتح في نافذة جديدة', vprov_p: 'تعمل المكالمات داخل موقع breatheeasyclinic.com عبر Daily أو Jitsi (8x8) بعد إضافة مفتاح الخدمة في Supabase. الوضع التلقائي يستخدم Daily أولًا ثم Jitsi (8x8). بدون مفتاح تفتح المكالمة على Jitsi المجاني في نافذة جديدة.' });
+  Object.assign(AR_T, { vprov: M.ar.vprov, vp_auto: M.ar.vp_auto, vp_free: M.ar.vp_free, vprov_p: M.ar.vprov_p });
   Object.assign(M.en, { vid_h: 'Video call hours', vid_p: 'When each doctor takes video calls. Patients can only book these times online. Any part that falls inside the same doctor\'s clinic hours is left out automatically, so clinic and video visits never overlap.', vid_add: 'Add video time', vid_none: 'No video hours yet: video calls cannot be booked online.', vid_bad: 'Check the video time on %s: the end must be after the start.', vid_overlap: 'Saved. Note: part of a video time on %s is inside the clinic hours and will not be offered.' });
   Object.assign(M.ar, { vid_h: 'مواعيد مكالمات الفيديو', vid_p: 'الأوقات التي يستقبل فيها كل طبيب مكالمات الفيديو. يمكن للمرضى حجز هذه الأوقات فقط عبر الموقع. أي جزء يقع داخل مواعيد عيادة الطبيب نفسه يُستبعد تلقائيًا، فلا تتداخل زيارات العيادة والفيديو.', vid_add: 'إضافة وقت فيديو', vid_none: 'لا توجد مواعيد فيديو بعد: لا يمكن حجز مكالمات فيديو عبر الموقع.', vid_bad: 'راجع وقت الفيديو يوم %s: يجب أن تكون النهاية بعد البداية.', vid_overlap: 'تم الحفظ. ملاحظة: جزء من وقت الفيديو يوم %s داخل مواعيد العيادة ولن يُعرض للحجز.' });
   Object.assign(M.en, { r_doctor: 'Doctor', r_owner: 'Owner', r_admin: 'Admin', r_supervisor: 'Supervisor', r_viewer: 'Viewer', role: 'Role', t_active: 'Active', t_pending: 'Invite sent', t_you: 'you', t_remove: 'Remove', t_removed: 'Removed', t_rm_q: 'Remove %s from the team? They will lose access to the admin console.', t_invited: 'Invite sent to %s as %r. They should open the email from Supabase (check Spam) and choose a password.', t_updated: '%s already had an account: they are now %r and can sign in.', ro_note: 'You have view-only access. Ask an admin if you need to change something.', inv_h: 'Welcome! Choose your password', inv_p: 'You were invited to the Breathe Easy admin console. Use at least 10 characters.' });
@@ -600,6 +603,9 @@
       vidState = Array.isArray(v.video) ? v.video.slice() : [];
       renderWeek(); renderClosed(); renderVid();
     });
+    sb.from('settings').select('value').eq('key', 'video').maybeSingle().then(function (r) {
+      if (!r.error) $('#vidProv').value = (r.data && r.data.value && r.data.value.provider) || 'auto';
+    });
   }
   function readWeek() {
     $$('#weekGrid .wrow').forEach(function (row) {
@@ -669,6 +675,7 @@
     var days = {}; Object.keys(hoursState).forEach(function (k) { if (hoursState[k]) days[k] = hoursState[k]; });
     var t = todayIso(), closed = closedState.filter(function (c) { return c.date >= t; });
     msg.className = 'form-msg'; msg.textContent = '';
+    sb.from('settings').upsert({ key: 'video', value: { provider: $('#vidProv').value }, updated_at: new Date().toISOString() }).then(function (r) { if (r.error) fail(r.error); });
     sb.from('settings').upsert({ key: 'schedule', value: { days: days, closed: closed, video: vidState }, updated_at: new Date().toISOString() }).then(function (r) {
       if (r.error) return fail(r.error);
       closedState = closed; renderClosed(); msg.className = 'form-msg ok'; msg.textContent = clash ? m('vid_overlap').replace('%s', m('days')[clash.dow]) : m('saved') + ' ✓'; toast(m('saved'));

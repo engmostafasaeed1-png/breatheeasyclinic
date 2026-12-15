@@ -335,3 +335,6 @@ body[data-role=doctor] .need-sup, body[data-role=doctor] .need-adm{display:none!
 [dir=rtl] .sc-ev.vid{box-shadow:inset -4px 0 0 #7c3aed}
 .scd-call{margin:12px 0;padding:12px;border:1px solid rgba(124,58,237,.35);border-radius:14px;background:rgba(124,58,237,.05)}
 .scd-call .btn{width:100%;justify-content:center}
+
+.vprov{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.vprov select{min-height:40px;border-radius:10px;padding:6px 10px;font:inherit}
