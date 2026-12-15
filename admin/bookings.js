@@ -27,7 +27,8 @@
       r_on: 'Patients can book online on the website', r_first: 'New consultation (minutes)', r_fu: 'Follow-up (minutes)', r_buf: 'Gap between visits (minutes)',
       r_notice: 'Earliest booking (hours ahead)', r_days: 'Latest booking (days ahead)', r_cancel: 'Patients may cancel until (hours before)',
       r_move: 'Patients may move once until (hours before)', r_max: 'Upcoming bookings per phone number', save: 'Save rules',
-      link: 'Booking page', open: 'Open', copy_link: 'Patient link'
+      link: 'Booking page', open: 'Open', copy_link: 'Patient link',
+      pay_h: 'Online payment (Paymob)', pay_p: 'Leave a price empty to keep paying at the clinic. Patients who book online then pay by card or wallet, and the time is held for them until they pay.', pay_on: 'Take payment online when booking', price_first: 'New consultation price (EGP)', price_fu: 'Follow-up price (EGP)', hold: 'Hold the time while paying (minutes)', pay_save: 'Save payment settings', gw_ok: 'Paymob is connected', gw_no: 'Paymob is not connected yet: the keys must be added in Supabase first. Payments cannot be switched on until then.', paid: 'paid', s_held_x: 'Waiting for payment'
     },
     ar: {
       today_h: 'اليوم', today_p: 'مواعيد الكشف المحجوزة اليوم لكل طبيب. سجّل كل زيارة كتمت أو لم يحضر بعد انتهائها.',
@@ -46,7 +47,8 @@
       r_on: 'يمكن للمرضى الحجز عبر الموقع', r_first: 'كشف جديد (دقيقة)', r_fu: 'متابعة (دقيقة)', r_buf: 'فاصل بين المواعيد (دقيقة)',
       r_notice: 'أقرب حجز (ساعات مقدمًا)', r_days: 'أبعد حجز (أيام مقدمًا)', r_cancel: 'يمكن للمريض الإلغاء حتى (ساعات قبل الموعد)',
       r_move: 'يمكن للمريض تغيير الموعد مرة حتى (ساعات قبل الموعد)', r_max: 'أقصى حجوزات قادمة لكل رقم', save: 'حفظ القواعد',
-      link: 'صفحة الحجز', open: 'فتح', copy_link: 'رابط المريض'
+      link: 'صفحة الحجز', open: 'فتح', copy_link: 'رابط المريض',
+      pay_h: 'الدفع عبر الإنترنت (Paymob)', pay_p: 'اترك السعر فارغًا ليظل الدفع في العيادة. من يحجز عبر الموقع يدفع بالبطاقة أو المحفظة، ويُحجز له الموعد حتى يدفع.', pay_on: 'الدفع عبر الإنترنت عند الحجز', price_first: 'سعر الكشف الجديد (ج.م)', price_fu: 'سعر المتابعة (ج.م)', hold: 'مدة حجز الموعد أثناء الدفع (دقائق)', pay_save: 'حفظ إعدادات الدفع', gw_ok: 'Paymob متصل', gw_no: 'Paymob غير متصل بعد: يجب إضافة المفاتيح في Supabase أولًا، ولا يمكن تفعيل الدفع قبل ذلك.', paid: 'مدفوع', s_held_x: 'في انتظار الدفع'
     }
   };
   var m = function (k) { return M[AR() ? 'ar' : 'en'][k] || M.en[k] || k; };
@@ -65,7 +67,7 @@
   var myDoc = null;
 
   /* ---------- shared row rendering ---------- */
-  function statusPill(b) { var on = b.status === 'confirmed' || b.status === 'done'; return '<span class="pill' + (on ? '' : ' off') + ' st-' + b.status + '">' + esc(m('s_' + b.status)) + '</span>'; }
+  function statusPill(b) { var on = b.status === 'confirmed' || b.status === 'done'; return '<span class="pill' + (on ? '' : ' off') + ' st-' + b.status + '">' + esc(b.status === 'held' ? m('s_held_x') : m('s_' + b.status)) + '</span>' + (b.paid_at ? ' <span class="pill st-done">' + esc(m('paid')) + ' ' + esc(String(Math.round(b.amount_cents / 100))) + '</span>' : ''); }
   function actions(b) {
     var mine = can('supervisor') || (myDoc && myDoc === b.doctor_id), h = '';
     var past = new Date(b.starts_at) <= new Date(Date.now() + 30 * 60000);
@@ -149,7 +151,20 @@
 
   /* ---------- rules ---------- */
   var RULES = ['len.clinic_first', 'len.clinic_followup', 'buffer_min', 'min_notice_hours', 'max_days', 'cancel_until_hours', 'reschedule_until_hours', 'max_active_per_phone'];
-  var rulesVal = null;
+  var rulesVal = null, payVal = null, gwOk = false;
+  function loadPay() {
+    sb.from('settings').select('value').eq('key', 'payments').maybeSingle().then(function (r) {
+      if (r.error) return A.fail(r.error);
+      payVal = (r.data && r.data.value) || { enabled: false, hold_min: 10, price: {} };
+      var f = $('#bkPayForm'), p = payVal.price || {};
+      f.enabled.checked = !!payVal.enabled; f.hold_min.value = payVal.hold_min || 10;
+      f.clinic_first.value = p.clinic_first == null ? '' : p.clinic_first; f.clinic_followup.value = p.clinic_followup == null ? '' : p.clinic_followup;
+    });
+    fetch(A.url + '/functions/v1/payment', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: A.key }, body: JSON.stringify({ status: true }) })
+      .then(function (r) { return r.json(); }).then(function (r) { gwOk = !!(r && r.configured); })
+      .catch(function () { gwOk = false; })
+      .then(function () { var g = $('#bkGw'); if (g) { g.className = 'form-msg ' + (gwOk ? 'ok' : 'err'); g.textContent = gwOk ? m('gw_ok') + ' ✓' : m('gw_no'); } });
+  }
   function loadRules() {
     sb.from('settings').select('value').eq('key', 'booking').maybeSingle().then(function (r) {
       if (r.error) return A.fail(r.error);
@@ -186,7 +201,13 @@
       '<label class="bk-check"><input type="checkbox" name="enabled"> <span>' + esc(m('r_on')) + '</span></label><div class="bk-addgrid">' +
       [['len.clinic_first', 'r_first', 5, 120], ['len.clinic_followup', 'r_fu', 5, 120], ['buffer_min', 'r_buf', 0, 60], ['min_notice_hours', 'r_notice', 0, 72], ['max_days', 'r_days', 1, 90], ['cancel_until_hours', 'r_cancel', 0, 72], ['reschedule_until_hours', 'r_move', 0, 72], ['max_active_per_phone', 'r_max', 1, 10]]
         .map(function (x) { return '<label><span>' + esc(m(x[1])) + '</span><input type="number" name="' + x[0] + '" min="' + x[2] + '" max="' + x[3] + '" step="1" required></label>'; }).join('') +
-      '</div><div class="actions"><button class="btn" type="submit">' + esc(m('save')) + '</button><span class="form-msg" id="bkRulesMsg" role="status"></span></div></form>';
+      '</div><div class="actions"><button class="btn" type="submit">' + esc(m('save')) + '</button><span class="form-msg" id="bkRulesMsg" role="status"></span></div></form>' +
+      '<form class="card form need-adm edit-adm" id="bkPayForm"><h2>' + esc(m('pay_h')) + '</h2><p class="muted small">' + esc(m('pay_p')) + '</p><p class="form-msg" id="bkGw"></p>' +
+      '<label class="bk-check"><input type="checkbox" name="enabled"> <span>' + esc(m('pay_on')) + '</span></label><div class="bk-addgrid">' +
+      '<label><span>' + esc(m('price_first')) + '</span><input type="number" name="clinic_first" min="0" step="1" placeholder="—"></label>' +
+      '<label><span>' + esc(m('price_fu')) + '</span><input type="number" name="clinic_followup" min="0" step="1" placeholder="—"></label>' +
+      '<label><span>' + esc(m('hold')) + '</span><input type="number" name="hold_min" min="5" max="30" step="1" required></label>' +
+      '</div><div class="actions"><button class="btn" type="submit">' + esc(m('pay_save')) + '</button><span class="form-msg" id="bkPayMsg" role="status"></span></div></form>';
 
     $('#tab-today').addEventListener('click', onAction);
     $('#bkList').addEventListener('click', onAction);
@@ -219,6 +240,18 @@
         rulesVal = v; msg.className = 'form-msg ok'; msg.textContent = m('saved') + ' ✓'; A.toast(m('saved'));
       });
     });
+    $('#bkPayForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var f = e.target, v = JSON.parse(JSON.stringify(payVal || {})), msg = $('#bkPayMsg');
+      if (f.enabled.checked && !gwOk) { msg.className = 'form-msg err'; msg.textContent = m('gw_no'); return; }
+      var pv = function (n) { var x = f.elements[n].value.trim(); return x === '' ? null : Math.max(0, Math.round(+x)); };
+      v.enabled = f.enabled.checked; v.provider = 'paymob'; v.currency = 'EGP'; v.hold_min = parseInt(f.hold_min.value, 10) || 10;
+      v.price = { clinic_first: pv('clinic_first'), clinic_followup: pv('clinic_followup') };
+      sb.from('settings').upsert({ key: 'payments', value: v, updated_at: new Date().toISOString() }).then(function (r) {
+        if (r.error) { msg.className = 'form-msg err'; msg.textContent = r.error.message; return; }
+        payVal = v; msg.className = 'form-msg ok'; msg.textContent = m('saved') + ' ✓'; A.toast(m('saved'));
+      });
+    });
     if (A.applyRole) A.applyRole();
   }
 
@@ -229,7 +262,7 @@
   }
   function activate(tab) {
     if (tab === 'today') loadToday();
-    if (tab === 'bookings') { loadList(); if (can('admin')) loadRules(); }
+    if (tab === 'bookings') { loadList(); if (can('admin')) { loadRules(); loadPay(); } }
   }
   document.addEventListener('be:role', function () {
     init();

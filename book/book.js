@@ -23,7 +23,7 @@
     done_h: 'تم تأكيد حجزك', done_p: 'نراك في العيادة. احفظ الرابط بالأسفل لمراجعة موعدك أو تغييره أو إلغائه.',
     link: 'رابط حجزك الخاص', copy: 'نسخ', copied: 'تم النسخ', cal: 'إضافة إلى التقويم', wa: 'تواصل معنا على واتساب', another: 'حجز موعد آخر',
     mail_note: 'أرسلنا التأكيد إلى بريدك، وسنذكّرك قبل الموعد بيوم وقبله بساعة.',
-    m_h: 'حجزك', st_confirmed: 'مؤكد', st_cancelled: 'ملغى', st_done: 'تمت الزيارة', st_no_show: 'لم يحضر', st_held: 'قيد التأكيد',
+    m_h: 'حجزك', st_confirmed: 'مؤكد', st_cancelled: 'ملغى', st_done: 'تمت الزيارة', st_no_show: 'لم يحضر', st_held: 'في انتظار الدفع', pay_go: 'المتابعة إلى الدفع', pay_now: 'ادفع الآن', pay_online: 'أونلاين الآن', egp: 'ج.م', pay_h: 'أكمل الدفع لتأكيد موعدك', pay_p: 'نحجز لك هذا الموعد لمدة قصيرة. ادفع بالبطاقة أو المحفظة عبر صفحة Paymob الآمنة.', pay_left: 'الوقت المتبقي', pay_wait: 'جارٍ التحقق من الدفع…', pay_slow: 'لم يصلنا تأكيد الدفع بعد. إذا خُصم المبلغ فسيتم تأكيد موعدك خلال دقائق، أو اتصل بالعيادة.', pay_off: 'الدفع عبر الإنترنت غير متاح الآن. اتصل بالعيادة لإتمام الحجز.', pay_exp: 'انتهت مهلة الدفع وأصبح الموعد متاحًا لغيرك. يمكنك الحجز من جديد.', email_need: 'البريد الإلكتروني مطلوب للدفع عبر الإنترنت.', paid: 'تم الدفع',
     cancel: 'إلغاء الموعد', cancel_q: 'هل تريد إلغاء هذا الموعد؟', cancelled: 'تم إلغاء موعدك.', move: 'تغيير الموعد', move_h: 'اختر موعدًا جديدًا', moved: 'تم تغيير موعدك.', keep: 'رجوع',
     cant: 'لتغيير أو إلغاء هذا الموعد الآن، اتصل بالعيادة.', moved_once: 'يمكن تغيير الموعد مرة واحدة عبر الإنترنت.',
     not_found: 'لم نجد هذا الحجز', not_found_p: 'الرابط غير مكتمل. استخدم الرابط من رسالة التأكيد أو اتصل بنا.',
@@ -47,7 +47,7 @@
     done_h: 'You’re booked', done_p: 'See you at the clinic. Keep the link below to check, move or cancel your visit.',
     link: 'Your private booking link', copy: 'Copy', copied: 'Copied', cal: 'Add to calendar', wa: 'WhatsApp us', another: 'Book another visit',
     mail_note: 'We’ve emailed your confirmation, and we’ll remind you a day and an hour before.',
-    m_h: 'Your booking', st_confirmed: 'Confirmed', st_cancelled: 'Cancelled', st_done: 'Visit done', st_no_show: 'Missed', st_held: 'Pending',
+    m_h: 'Your booking', st_confirmed: 'Confirmed', st_cancelled: 'Cancelled', st_done: 'Visit done', st_no_show: 'Missed', st_held: 'Waiting for payment', pay_go: 'Continue to payment', pay_now: 'Pay now', pay_online: 'online now', egp: 'EGP', pay_h: 'Complete payment to confirm your visit', pay_p: 'We hold this time for you for a short while. Pay by card or mobile wallet on Paymob\'s secure page.', pay_left: 'Time left', pay_wait: 'Checking your payment…', pay_slow: 'We have not received the payment confirmation yet. If you were charged, your visit will be confirmed within minutes, or call the clinic.', pay_off: 'Online payment is not available right now. Please call the clinic to complete your booking.', pay_exp: 'The payment time ran out and the time is free for others again. You can book again.', email_need: 'Email is needed to pay online.', paid: 'Paid',
     cancel: 'Cancel visit', cancel_q: 'Cancel this visit?', cancelled: 'Your visit is cancelled.', move: 'Change time', move_h: 'Pick a new time', moved: 'Your visit has moved.', keep: 'Back',
     cant: 'To change or cancel this visit now, please call the clinic.', moved_once: 'A visit can be moved online once.',
     not_found: 'We couldn’t find this booking', not_found_p: 'The link is incomplete. Use the link from your confirmation, or call us.',
@@ -68,7 +68,7 @@
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) { var e = new Error((j && j.message) || 'error'); e.server = true; throw e; } return j; }); });
   }
   function settings() {
-    return fetch(base + '/rest/v1/settings?select=key,value&key=in.(booking,schedule)', { headers: { apikey: cfg.key } })
+    return fetch(base + '/rest/v1/settings?select=key,value&key=in.(booking,schedule,payments)', { headers: { apikey: cfg.key } })
       .then(function (r) { return r.json(); })
       .then(function (rows) { var o = {}; (rows || []).forEach(function (x) { o[x.key] = x.value; }); return o; });
   }
@@ -173,13 +173,15 @@
       '<p class="bk-note">' + esc(T.consent) + '</p><p class="bk-small">' + esc(T.privacy) + '</p></div></aside></div>';
 
     var slotsHost = document.getElementById('bkSlots'), go = document.getElementById('bkGo'), sum = document.getElementById('bkSum'), form = document.getElementById('bkForm'), errBox = document.getElementById('bkErr');
+    function price() { var p = st.payments, v = p && p.enabled && p.price ? p.price[s.type] : null; return (v !== null && v !== undefined && v !== '' && !isNaN(+v) && +v > 0) ? +v : null; }
     function summary() {
+      var pr = price();
       sum.innerHTML = '<dt>' + esc(T.doc) + '</dt><dd>' + esc(T[s.doctor]) + '</dd>' +
         '<dt>' + esc(T.visit) + '</dt><dd>' + esc(s.type === 'clinic_first' ? T.first : T.fu) + '</dd>' +
         '<dt>' + esc(T.when) + '</dt><dd>' + (s.slot ? esc(whenText(s.slot.starts_at)) : '—') + '</dd>' +
         '<dt>' + esc(T.where) + '</dt><dd>' + esc(T.where_v) + '</dd>' +
-        '<dt>' + esc(T.pay) + '</dt><dd>' + esc(T.pay_v) + '</dd>';
-      go.disabled = !s.slot; go.textContent = s.slot ? T.confirm : T.choose;
+        '<dt>' + esc(T.pay) + '</dt><dd>' + esc(pr ? money(pr * 100) + ' · ' + T.pay_online : T.pay_v) + '</dd>';
+      go.disabled = !s.slot; go.textContent = s.slot ? (pr ? T.pay_go : T.confirm) : T.choose;
     }
     function loadSlots() { s.slot = null; summary(); slotPicker(slotsHost, s.doctor, s.type, function (x) { s.slot = x; errBox.hidden = true; summary(); }); }
     document.getElementById('bkDocs').addEventListener('click', function (e) {
@@ -201,14 +203,15 @@
       var name = form.elements.name.value.trim(), phone = digits(form.elements.phone.value), email = form.elements.email.value.trim(), ok = true;
       ok = fieldErr('name', name.length >= 2 ? '' : T.bad_name) && ok;
       ok = fieldErr('phone', /^01[0125]\d{8}$/.test(phone) ? '' : T.bad_phone) && ok;
-      ok = fieldErr('email', !email || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? '' : T.bad_email) && ok;
+      ok = fieldErr('email', !email ? (price() ? T.email_need : '') : (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? '' : T.bad_email)) && ok;
       if (!ok) { var bad = form.querySelector('[aria-invalid=true]'); if (bad) bad.focus(); return; }
       if (Date.now() - s.t0 < 2500) return;
       go.disabled = true; go.textContent = T.sending; errBox.hidden = true;
       rpc('booking_create', { p_doctor: s.doctor, p_type: s.type, p_start: s.slot.starts_at, p_name: name, p_phone: phone, p_email: email || null, p_lang: AR ? 'ar' : 'en', p_note: form.elements.note.value.trim() || null })
         .then(function (b) {
-          if (b.email) sendEmail(b.token, 'confirm');
           history.replaceState(null, '', '?t=' + b.token);
+          if (b.status === 'held') { done(b, true); payNow(b); return; }
+          if (b.email) sendEmail(b.token, 'confirm');
           done(b, true);
         })
         .catch(function (e) {
@@ -228,20 +231,48 @@
     return T.err;
   }
 
+  function money(cents) { return Number(cents / 100).toLocaleString(AR ? 'ar-EG' : 'en-GB', { maximumFractionDigits: 2 }) + ' ' + T.egp; }
+  function payNow(b) {
+    var btn = document.getElementById('bkPay'), msg = document.getElementById('bkPayMsg');
+    if (btn) { btn.disabled = true; btn.textContent = T.sending; }
+    fetch(base + '/functions/v1/payment', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cfg.key }, body: JSON.stringify({ token: b.token }) })
+      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        if (r && r.url && /^https:\/\/accept\.paymob\.com\//.test(r.url)) { location.href = r.url; return; }
+        throw new Error(r && r.error === 'expired' ? T.pay_exp : (r && r.error === 'email_required' ? T.email_need : T.pay_off));
+      })
+      .catch(function (e) {
+        if (btn) { btn.disabled = false; btn.textContent = T.pay_now + ' · ' + money(b.amount_cents); }
+        if (msg) { msg.hidden = false; msg.textContent = e && e.message && e.message !== 'Failed to fetch' ? e.message : T.pay_off; }
+      });
+  }
+  function pollPaid(token, n) {
+    var msg = document.getElementById('bkPayMsg');
+    if (msg) { msg.hidden = false; msg.className = 'bk-note'; msg.textContent = n < 20 ? T.pay_wait : T.pay_slow; }
+    if (n >= 20) return;
+    setTimeout(function () {
+      rpc('booking_get', { p_token: token }).then(function (nb) {
+        if (nb && nb.status === 'held') pollPaid(token, n + 1); else if (nb) { history.replaceState(null, '', '?t=' + token); done(nb, nb.status === 'confirmed'); }
+      }).catch(function () { pollPaid(token, n + 1); });
+    }, 3000);
+  }
+
   /* ---------- confirmation and "my booking" ---------- */
   function done(b, fresh) {
     var url = location.href.split('?')[0] + '?t=' + b.token;
     var st = b.status, live = st === 'confirmed';
     app.innerHTML = '<div class="bk-done"><div class="bk-tick' + (live ? '' : ' off') + '">' + (live ? tick : info) + '</div>' +
-      '<h1>' + esc(fresh ? T.done_h : T.m_h) + '</h1>' + (fresh ? '<p class="bk-lead">' + esc(T.done_p) + '</p>' : '') +
+      '<h1>' + esc(st === 'held' ? T.pay_h : (fresh ? T.done_h : T.m_h)) + '</h1>' + (fresh && st !== 'held' ? '<p class="bk-lead">' + esc(T.done_p) + '</p>' : '') +
       '<div class="bk-card"><dl class="bk-sum">' +
       '<dt>' + esc(T.doc) + '</dt><dd>' + esc(T[b.doctor_id]) + '</dd>' +
       '<dt>' + esc(T.visit) + '</dt><dd>' + esc(b.visit_type === 'clinic_first' ? T.first : T.fu) + '</dd>' +
       '<dt>' + esc(T.when) + '</dt><dd>' + esc(whenText(b.starts_at)) + '</dd>' +
       '<dt>' + esc(T.where) + '</dt><dd>' + esc(T.where_v) + '</dd>' +
       '<dt>' + esc(T.name) + '</dt><dd>' + esc(b.patient_name) + '</dd>' +
+      (b.amount_cents ? '<dt>' + esc(T.pay) + '</dt><dd>' + esc(money(b.amount_cents)) + (b.paid_at ? ' · ' + esc(T.paid) : '') + '</dd>' : '') +
       '<dt>&nbsp;</dt><dd><span class="bk-status' + (live ? '' : ' off') + '">' + esc(T['st_' + st] || st) + '</span></dd></dl></div>' +
-      (fresh && b.email ? '<p class="bk-small">' + esc(T.mail_note) + '</p>' : '') +
+      (st === 'held' ? '<div class="bk-card bk-pay"><p class="bk-small">' + esc(T.pay_p) + '</p><p class="bk-left">' + esc(T.pay_left) + ' <b id="bkLeft">—</b></p><button type="button" class="bk-btn" id="bkPay">' + esc(T.pay_now) + ' · ' + esc(money(b.amount_cents)) + '</button><p class="bk-msg" id="bkPayMsg" hidden></p></div>' : '') +
+      (fresh && b.email && st !== 'held' ? '<p class="bk-small">' + esc(T.mail_note) + '</p>' : '') +
       '<div class="bk-card" style="display:flex;flex-direction:column;gap:8px"><span class="bk-small">' + esc(T.link) + '</span><div class="bk-link"><label class="vh" for="bkUrl">' + esc(T.link) + '</label><input id="bkUrl" readonly value="' + esc(url) + '"><button type="button" class="bk-btn ghost" id="bkCopy" style="min-height:44px">' + esc(T.copy) + '</button></div></div>' +
       '<div class="bk-actions">' + (live ? '<button type="button" class="bk-btn" id="bkCal">' + esc(T.cal) + '</button>' : '') +
       (b.can_reschedule ? '<button type="button" class="bk-btn ghost" id="bkMove">' + esc(T.move) + '</button>' : '') +
@@ -252,6 +283,16 @@
     var $ = function (id) { return document.getElementById(id); }, errBox = $('bkErr');
     $('bkCopy').onclick = function () { var i = $('bkUrl'); i.select(); try { navigator.clipboard.writeText(i.value); } catch (e) { document.execCommand('copy'); } this.textContent = T.copied; };
     if ($('bkCal')) $('bkCal').onclick = function () { ics(b); };
+    if (st === 'held') {
+      var left = $('bkLeft'), tmr = setInterval(function () {
+        var ms = Date.parse(b.hold_until) - Date.now();
+        if (!document.body.contains(left)) { clearInterval(tmr); return; }
+        if (ms <= 0) { clearInterval(tmr); message(T.st_cancelled, T.pay_exp, false); return; }
+        var m = Math.floor(ms / 60000), sec = Math.floor(ms / 1000) % 60; left.textContent = num(m) + ':' + (sec < 10 ? num(0) : '') + num(sec);
+      }, 1000);
+      $('bkPay').onclick = function () { payNow(b); };
+      if (/[?&]paid=1/.test(location.search) && !done.polled) { done.polled = true; pollPaid(b.token, 0); }
+    }
     if ($('bkCancel')) $('bkCancel').onclick = function () {
       if (!confirm(T.cancel_q)) return;
       this.disabled = true;
