@@ -73,7 +73,7 @@
     var past = new Date(b.starts_at) <= new Date(Date.now() + 30 * 60000);
     if (b.status === 'confirmed') {
       if (mine && past) h += '<button class="btn sm" type="button" data-st="done" data-id="' + b.id + '">' + esc(m('a_done')) + '</button><button class="btn sm ghost" type="button" data-st="no_show" data-id="' + b.id + '">' + esc(m('a_no')) + '</button>';
-      if (can('supervisor')) h += '<button class="btn sm danger" type="button" data-st="cancelled" data-id="' + b.id + '" data-tok="' + esc(b.token) + '" data-em="' + (b.email ? 1 : '') + '" data-nm="' + esc(b.patient_name) + '">' + esc(m('a_cancel')) + '</button>';
+      if (mine) h += '<button class="btn sm danger" type="button" data-st="cancelled" data-id="' + b.id + '" data-tok="' + esc(b.token) + '" data-em="' + (b.email ? 1 : '') + '" data-nm="' + esc(b.patient_name) + '">' + esc(m('a_cancel')) + '</button>';
     } else if ((b.status === 'done' || b.status === 'no_show') && mine) {
       h += '<button class="btn sm ghost" type="button" data-st="confirmed" data-id="' + b.id + '">' + esc(m('a_undo')) + '</button>';
     }
@@ -266,7 +266,7 @@
   }
   document.addEventListener('be:role', function () {
     init();
-    if (A.role() === 'doctor') { var b = $('.tabs button[data-tab=today]'); if (b) b.click(); }
+    if (A.role() === 'doctor') { /* doctors land on the Schedule tab (schedule.js) */ }
     else { var on = $('.tabs button.on'); if (on) activate(on.dataset.tab); }
   });
   $$('.tabs button[data-tab=today], .tabs button[data-tab=bookings]').forEach(function (b) { b.addEventListener('click', function () { activate(b.dataset.tab); }); });

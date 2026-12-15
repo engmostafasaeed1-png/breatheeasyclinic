@@ -1,0 +1,282 @@
+/* Breathe Easy — admin console: Schedule (weekly calendar for doctors).
+   Doctors see only their own visits (the database decides). They can move, change or cancel a visit;
+   the patient gets an email automatically and the doctor can also send a ready-written WhatsApp message.
+   Overlaps are impossible: the free times come from the database and the database checks again on save. */
+(function () {
+  'use strict';
+  var A = window.BE_ADMIN; if (!A || !A.sb) return;
+  var sb = A.sb, TZ = 'Africa/Cairo', PPM = 1.6; /* pixels per minute */
+  var $ = function (q, el) { return (el || document).querySelector(q); };
+  var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var AR = function () { return document.documentElement.lang === 'ar'; };
+
+  var M = {
+    en: {
+      h: 'Schedule', p: 'Your visits by week. Click a visit to move it, change it or cancel it. The patient is told by email, and you can also send them a WhatsApp message.',
+      prev: 'Previous', next: 'Next', today: 'Today', week: 'Week', day: 'Day', all: 'Both doctors', show_off: 'Show cancelled',
+      wael: 'Dr. Wael', hedya: 'Dr. Hedya', first: 'New consultation', fu: 'Follow-up', closed: 'Closed', off: 'No clinic',
+      s_confirmed: 'Booked', s_done: 'Done', s_no_show: 'Missed', s_cancelled: 'Cancelled', s_held: 'Waiting for payment',
+      n_week: '%n visits this week', n_day: '%n visits', none: 'No visits.',
+      patient: 'Patient', phone: 'Phone', email: 'Email', visit: 'Visit', when: 'When', status: 'Status', note: 'Note', by: 'Booked',
+      by_web: 'online', by_team: 'by the team', paid: 'Paid', no_email: 'No email: tell the patient by WhatsApp or phone.',
+      edit_h: 'Move or change', day_l: 'Day', type_l: 'Visit type', time_l: 'Time', save: 'Save changes', loading: 'Loading…',
+      no_free: 'No free time that day for this doctor.', cur: '(current)',
+      cancel: 'Cancel visit', cancel_q: 'Cancel the visit of %s? They get a cancellation email if they gave one.',
+      done: 'Done', missed: 'Missed', undo: 'Undo', close: 'Close',
+      wa_remind: 'WhatsApp reminder', wa_update: 'Send update on WhatsApp', wa_cancel: 'Tell patient on WhatsApp',
+      emailed: 'Saved. The patient was emailed.', saved: 'Saved', nothing: 'Nothing to change.', ro: 'View only.',
+      msg_remind: 'Hello %name, this is a reminder of your visit at Breathe Easy Clinic with %doc on %when. Address: THE CLINICS, Clinic 311, third floor, South 90th Street, Fifth Settlement, New Cairo (behind Mahmoud El Far Supermarket). Please arrive 10 minutes early.',
+      msg_moved: 'Hello %name, your visit at Breathe Easy Clinic with %doc has moved to %when. Your previous time is cancelled. If the new time doesn\'t suit you, please reply to this message.',
+      msg_changed: 'Hello %name, your visit at Breathe Easy Clinic was updated: %type with %doc on %when.',
+      msg_cancel: 'Hello %name, your visit at Breathe Easy Clinic with %doc on %when is cancelled. To book another time: https://breatheeasyclinic.com/book/ or call 0150 751 8952.',
+      d_wael: 'Dr. Wael Abdel Fattah', d_hedya: 'Dr. Hedya Said Mohammed'
+    },
+    ar: {
+      h: 'الجدول', p: 'مواعيدك أسبوعيًا. اضغط على أي موعد لنقله أو تغييره أو إلغائه. يصل المريض بريد إلكتروني تلقائيًا، ويمكنك أيضًا إرسال رسالة واتساب.',
+      prev: 'السابق', next: 'التالي', today: 'اليوم', week: 'أسبوع', day: 'يوم', all: 'الطبيبان', show_off: 'إظهار الملغى',
+      wael: 'د. وائل', hedya: 'د. هدية', first: 'كشف جديد', fu: 'متابعة', closed: 'مغلق', off: 'لا توجد عيادة',
+      s_confirmed: 'محجوز', s_done: 'تمت', s_no_show: 'لم يحضر', s_cancelled: 'ملغى', s_held: 'في انتظار الدفع',
+      n_week: '%n موعد هذا الأسبوع', n_day: '%n موعد', none: 'لا توجد مواعيد.',
+      patient: 'المريض', phone: 'الهاتف', email: 'البريد', visit: 'الزيارة', when: 'الموعد', status: 'الحالة', note: 'ملاحظة', by: 'الحجز',
+      by_web: 'عبر الموقع', by_team: 'من الفريق', paid: 'مدفوع', no_email: 'لا يوجد بريد: أبلغ المريض عبر واتساب أو الهاتف.',
+      edit_h: 'نقل أو تغيير', day_l: 'اليوم', type_l: 'نوع الزيارة', time_l: 'الوقت', save: 'حفظ التغييرات', loading: 'جارٍ التحميل…',
+      no_free: 'لا يوجد وقت متاح لهذا الطبيب في هذا اليوم.', cur: '(الحالي)',
+      cancel: 'إلغاء الموعد', cancel_q: 'إلغاء موعد %s؟ تصله رسالة إلغاء إذا ترك بريدًا.',
+      done: 'تمت', missed: 'لم يحضر', undo: 'تراجع', close: 'إغلاق',
+      wa_remind: 'تذكير عبر واتساب', wa_update: 'إرسال التحديث عبر واتساب', wa_cancel: 'إبلاغ المريض عبر واتساب',
+      emailed: 'تم الحفظ وإرسال بريد للمريض.', saved: 'تم الحفظ', nothing: 'لا يوجد ما يتغير.', ro: 'للمشاهدة فقط.',
+      msg_remind: 'أهلًا %name، نذكّرك بموعدك في عيادة تنفّس بسهولة مع %doc يوم %when. العنوان: مجمع THE CLINICS، عيادة ٣١١، الدور الثالث، شارع التسعين الجنوبي، التجمع الخامس (خلف سوبر ماركت محمود الفار). يرجى الحضور قبل الموعد بعشر دقائق.',
+      msg_moved: 'أهلًا %name، تم نقل موعدك في عيادة تنفّس بسهولة مع %doc إلى %when، وأُلغي الموعد السابق. إذا لم يناسبك الموعد الجديد يرجى الرد على هذه الرسالة.',
+      msg_changed: 'أهلًا %name، تم تحديث موعدك في عيادة تنفّس بسهولة: %type مع %doc يوم %when.',
+      msg_cancel: 'أهلًا %name، تم إلغاء موعدك في عيادة تنفّس بسهولة مع %doc يوم %when. لحجز موعد آخر: https://breatheeasyclinic.com/ar/book/ أو اتصل على 01507518952.',
+      d_wael: 'د. وائل عبد الفتاح', d_hedya: 'د. هدية سعيد محمد'
+    }
+  };
+  var m = function (k) { return M[AR() ? 'ar' : 'en'][k] || M.en[k] || k; };
+  var LOC = function () { return AR() ? 'ar-EG' : 'en-GB'; };
+  var dayStr = function (d) { return new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(d || new Date()); };
+  function addDays(s, n) { var d = new Date(s + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+  function dow(s) { return new Date(s + 'T12:00:00Z').getUTCDay(); }
+  function cairoStart(s) {
+    var g = Date.parse(s + 'T00:00:00Z'), d = new Date(g);
+    var off = Date.parse(d.toLocaleString('en-US', { timeZone: TZ })) - Date.parse(d.toLocaleString('en-US', { timeZone: 'UTC' }));
+    return new Date(g - off).toISOString();
+  }
+  function minsOf(iso) { /* minutes after Cairo midnight */
+    var p = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(iso));
+    var g = function (t) { return +(p.filter(function (x) { return x.type === t; })[0] || {}).value || 0; };
+    return g('hour') * 60 + g('minute');
+  }
+  var hm = function (s) { var a = String(s || '0:0').split(':'); return (+a[0]) * 60 + (+a[1] || 0); };
+  var fTime = function (iso) { return new Date(iso).toLocaleTimeString(LOC(), { timeZone: TZ, hour: 'numeric', minute: '2-digit', hour12: true }); };
+  var fWhen = function (iso) { return new Date(iso).toLocaleString(LOC(), { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', hour12: true }); };
+  var fHour = function (min) { var d = new Date(Date.UTC(2020, 0, 1, Math.floor(min / 60), min % 60)); return d.toLocaleTimeString(LOC(), { timeZone: 'UTC', hour: 'numeric', hour12: true }); };
+  var typeName = function (t) { return t === 'clinic_first' ? m('first') : m('fu'); };
+
+  var myDoc = null, sched = { days: {}, closed: [] }, list = [], cur = dayStr(), mode = window.innerWidth < 760 ? 'day' : 'week', docF = '', showOff = false, built = false, timer = null, openId = null;
+  var mayEdit = function (b) { return A.can('supervisor') || (myDoc && myDoc === b.doctor_id); };
+  function startDay() { return mode === 'week' ? addDays(cur, -((dow(cur) + 1) % 7)) : cur; } /* week starts Saturday */
+  function nDays() { return mode === 'week' ? 7 : 1; }
+  function closedOn(d, doc) { return (sched.closed || []).some(function (c) { return c.date === d && (!c.doctor || c.doctor === doc); }); }
+  function shift(d) { var s = (sched.days || {})[String(dow(d))]; return s && s.id ? s : null; }
+  function visibleShift(d) { var s = shift(d); return s && (!docF || docF === s.id) ? s : null; }
+
+  /* ---------- WhatsApp ---------- */
+  function waLink(b, kind) {
+    var ar = b.lang === 'ar', T = M[ar ? 'ar' : 'en'];
+    var when = new Date(b.starts_at).toLocaleString(ar ? 'ar-EG' : 'en-GB', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', hour12: true });
+    var msg = T['msg_' + kind].replace('%name', b.patient_name).replace('%doc', T['d_' + b.doctor_id]).replace('%when', when)
+      .replace('%type', b.visit_type === 'clinic_first' ? T.first : T.fu);
+    return 'https://wa.me/2' + b.phone + '?text=' + encodeURIComponent(msg);
+  }
+  function waBtn(b, kind, label) { return '<a class="btn sm wa" target="_blank" rel="noopener" href="' + esc(waLink(b, kind)) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.2A8.5 8.5 0 1 1 20 11.5z"/></svg>' + esc(label) + '</a>'; }
+  function mail(token, kind) { return fetch(A.url + '/functions/v1/booking-email', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: A.key }, body: JSON.stringify({ token: token, kind: kind }) }).then(function (r) { return r.json(); }).catch(function () { return {}; }); }
+
+  /* ---------- page ---------- */
+  function build() {
+    var p = $('#tab-schedule'); if (!p) return;
+    p.innerHTML =
+      '<header class="ph"><div><h1>' + esc(m('h')) + '</h1><p class="muted">' + esc(m('p')) + '</p></div></header>' +
+      '<div class="card sc-card"><div class="sc-bar">' +
+        '<div class="sc-nav"><button class="btn sm ghost" type="button" data-go="-1" aria-label="' + esc(m('prev')) + '">‹</button><button class="btn sm ghost" type="button" data-go="0">' + esc(m('today')) + '</button><button class="btn sm ghost" type="button" data-go="1" aria-label="' + esc(m('next')) + '">›</button><b id="scTitle"></b></div>' +
+        '<div class="sc-tools"><span class="muted small" id="scCount"></span>' +
+          '<select id="scDoc" class="need-sup" aria-label="' + esc(m('all')) + '"><option value="">' + esc(m('all')) + '</option><option value="wael">' + esc(m('wael')) + '</option><option value="hedya">' + esc(m('hedya')) + '</option></select>' +
+          '<label class="check small"><input type="checkbox" id="scOff"' + (showOff ? ' checked' : '') + '>' + esc(m('show_off')) + '</label>' +
+          '<div class="seg"><button type="button" data-mode="week">' + esc(m('week')) + '</button><button type="button" data-mode="day">' + esc(m('day')) + '</button></div></div>' +
+      '</div><div class="sc-legend"><span class="lg wael">' + esc(m('wael')) + '</span><span class="lg hedya">' + esc(m('hedya')) + '</span><span class="lg st-done">' + esc(m('s_done')) + '</span><span class="lg st-no_show">' + esc(m('s_no_show')) + '</span><span class="lg st-held">' + esc(m('s_held')) + '</span></div>' +
+      '<div class="sc-wrap" id="scWrap"></div></div>' +
+      '<div class="sc-drawer" id="scDrawer" hidden><div class="sc-back" data-close></div><aside class="sc-panel" role="dialog" aria-modal="true" aria-labelledby="scdH"><button class="sc-x" type="button" data-close aria-label="' + esc(m('close')) + '">×</button><div id="scdBody"></div></aside></div>';
+    $('#scDoc').value = docF;
+    $('#scDoc').addEventListener('change', function () { docF = this.value; load(); });
+    $('#scOff').addEventListener('change', function () { showOff = this.checked; render(); });
+    if (!p.dataset.wired) {
+      p.dataset.wired = '1';
+      p.addEventListener('click', onClick);
+      document.addEventListener('keydown', function (e) { var d = $('#scDrawer'); if (e.key === 'Escape' && d && !d.hidden) closeDrawer(); });
+    }
+    if (A.applyRole) A.applyRole();
+  }
+
+  function load() {
+    var s = startDay(), q = sb.from('bookings').select('*').gte('starts_at', cairoStart(s)).lt('starts_at', cairoStart(addDays(s, nDays()))).order('starts_at');
+    if (docF) q = q.eq('doctor_id', docF);
+    return Promise.all([q, sb.from('settings').select('value').eq('key', 'schedule').maybeSingle()]).then(function (r) {
+      if (r[0].error) return A.fail(r[0].error);
+      list = r[0].data || [];
+      var v = (r[1].data && r[1].data.value) || {};
+      sched = { days: v.days || (window.BE_DEFAULTS || {}).schedule || {}, closed: v.closed || [] };
+      render();
+      if (openId) { var b = byId(openId); if (b && !$('#scDrawer').hidden && !$('#scdBody').contains(document.activeElement)) drawer(b); }
+    });
+  }
+  function byId(id) { return list.filter(function (b) { return b.id === +id; })[0]; }
+
+  function render() {
+    var s = startDay(), n = nDays(), days = [], i, lo = 24 * 60, hi = 0, today = dayStr();
+    for (i = 0; i < n; i++) days.push(addDays(s, i));
+    var shown = list.filter(function (b) { return showOff || b.status !== 'cancelled'; });
+    days.forEach(function (d) { var sh = visibleShift(d); if (sh) { lo = Math.min(lo, hm(sh.from)); hi = Math.max(hi, hm(sh.to)); } });
+    shown.forEach(function (b) { lo = Math.min(lo, minsOf(b.starts_at)); hi = Math.max(hi, minsOf(b.ends_at) || 24 * 60); });
+    if (hi <= lo) { lo = 15 * 60; hi = 21 * 60; }
+    lo = Math.max(0, Math.floor(lo / 60) * 60 - 60); hi = Math.min(24 * 60, Math.ceil(hi / 60) * 60 + 60);
+    var H = (hi - lo) * PPM, hours = '', gutter = '';
+    for (i = lo; i <= hi; i += 60) { hours += '<div class="sc-hr" style="top:' + ((i - lo) * PPM) + 'px"></div>'; if (i < hi) gutter += '<span style="top:' + ((i - lo) * PPM) + 'px">' + esc(fHour(i)) + '</span>'; }
+    var cols = days.map(function (d) {
+      var sh = visibleShift(d), cl = sh && closedOn(d, sh.id), inner = hours;
+      if (sh) inner += '<div class="sc-shift ' + sh.id + (cl ? ' closed' : '') + '" style="top:' + ((hm(sh.from) - lo) * PPM) + 'px;height:' + ((hm(sh.to) - hm(sh.from)) * PPM) + 'px"><span>' + esc(cl ? m('closed') : m(sh.id)) + '</span></div>';
+      shown.filter(function (b) { return dayStr(new Date(b.starts_at)) === d; }).forEach(function (b) {
+        var t = minsOf(b.starts_at), len = Math.max(10, (Date.parse(b.ends_at) - Date.parse(b.starts_at)) / 60000);
+        inner += '<button type="button" class="sc-ev ' + b.doctor_id + ' st-' + b.status + (b.id === openId ? ' on' : '') + '" data-id="' + b.id + '" style="top:' + ((t - lo) * PPM) + 'px;height:' + (len * PPM - 2) + 'px" title="' + esc(fTime(b.starts_at) + ' · ' + b.patient_name + ' · ' + typeName(b.visit_type) + ' · ' + m('s_' + b.status)) + '">' +
+          '<b>' + esc(fTime(b.starts_at)) + '</b> ' + esc(b.patient_name) + '<small>' + esc(typeName(b.visit_type)) + (b.status !== 'confirmed' ? ' · ' + esc(m('s_' + b.status)) : '') + '</small></button>';
+      });
+      if (d === today) { var nm = minsOf(new Date().toISOString()); if (nm >= lo && nm <= hi) inner += '<div class="sc-now" style="top:' + ((nm - lo) * PPM) + 'px"></div>'; }
+      var lbl = new Date(d + 'T12:00:00Z').toLocaleDateString(LOC(), { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' });
+      return '<div class="sc-col' + (d === today ? ' is-today' : '') + (sh ? '' : ' is-off') + '"><div class="sc-dh">' + esc(lbl) + (sh ? '' : '<small>' + esc(m('off')) + '</small>') + '</div><div class="sc-body" style="height:' + H + 'px">' + inner + '</div></div>';
+    }).join('');
+    $('#scWrap').innerHTML = '<div class="sc-grid" style="--n:' + n + '"><div class="sc-gut"><div class="sc-dh"></div><div class="sc-body" style="height:' + H + 'px">' + gutter + '</div></div>' + cols + '</div>';
+    var live = list.filter(function (b) { return b.status === 'confirmed' || b.status === 'done' || b.status === 'held'; }).length;
+    $('#scCount').textContent = m(mode === 'week' ? 'n_week' : 'n_day').replace('%n', live.toLocaleString(LOC()));
+    var a = new Date(s + 'T12:00:00Z'), z = new Date(addDays(s, n - 1) + 'T12:00:00Z'), o = { timeZone: 'UTC', day: 'numeric', month: 'long' };
+    $('#scTitle').textContent = n === 1 ? a.toLocaleDateString(LOC(), { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : a.toLocaleDateString(LOC(), o) + ' – ' + z.toLocaleDateString(LOC(), o);
+    Array.prototype.forEach.call(document.querySelectorAll('#tab-schedule [data-mode]'), function (x) { x.classList.toggle('on', x.dataset.mode === mode); });
+    if (!list.length) $('#scCount').textContent = m('none');
+  }
+
+  /* ---------- details drawer ---------- */
+  function row(k, v) { return '<div class="scd-r"><span>' + esc(m(k)) + '</span><b>' + v + '</b></div>'; }
+  function drawer(b, notice) {
+    openId = b.id;
+    var ed = mayEdit(b), live = b.status === 'confirmed', past = Date.parse(b.starts_at) <= Date.now() + 30 * 60000;
+    var h = '<h2 id="scdH">' + esc(b.patient_name) + '</h2><p class="muted small"><span class="pill st-' + b.status + '">' + esc(m('s_' + b.status)) + '</span> ' + (b.paid_at ? '<span class="pill st-done">' + esc(m('paid')) + '</span>' : '') + '</p>' +
+      (notice || '') +
+      row('when', esc(fWhen(b.starts_at))) + row('visit', esc(m(b.doctor_id) + ' · ' + typeName(b.visit_type))) +
+      row('phone', '<a dir="ltr" href="tel:+2' + esc(b.phone) + '">' + esc(b.phone) + '</a>') +
+      row('email', b.email ? '<a href="mailto:' + esc(b.email) + '">' + esc(b.email) + '</a>' : '<span class="muted">—</span>') +
+      row('by', esc(b.source === 'team' ? m('by_team') : m('by_web'))) + (b.note && !ed ? row('note', esc(b.note)) : '');
+    if (!ed) h += '<p class="muted small">' + esc(m('ro')) + '</p>';
+    if (ed && live) {
+      h += '<div class="scd-acts">' + waBtn(b, 'remind', m('wa_remind')) + (past ? '<button class="btn sm" type="button" data-st="done">' + esc(m('done')) + '</button><button class="btn sm ghost" type="button" data-st="no_show">' + esc(m('missed')) + '</button>' : '') + '</div>';
+      h += '<form id="scEdit" class="scd-form"><h3>' + esc(m('edit_h')) + '</h3>' +
+        '<label><span>' + esc(m('day_l')) + '</span><input type="date" name="day" required value="' + esc(dayStr(new Date(b.starts_at))) + '" min="' + esc(dayStr()) + '"></label>' +
+        '<label><span>' + esc(m('type_l')) + '</span><select name="type"><option value="clinic_first"' + (b.visit_type === 'clinic_first' ? ' selected' : '') + '>' + esc(m('first')) + '</option><option value="clinic_followup"' + (b.visit_type === 'clinic_followup' ? ' selected' : '') + '>' + esc(m('fu')) + '</option></select></label>' +
+        '<label><span>' + esc(m('time_l')) + '</span><select name="slot" required><option value="">' + esc(m('loading')) + '</option></select></label>' +
+        '<label><span>' + esc(m('note')) + '</span><textarea name="note" rows="2" maxlength="500">' + esc(b.note || '') + '</textarea></label>' +
+        '<div class="actions"><button class="btn" type="submit">' + esc(m('save')) + '</button><span class="form-msg" id="scMsg" role="status"></span></div></form>' +
+        '<div class="scd-foot"><button class="btn sm danger" type="button" data-st="cancelled">' + esc(m('cancel')) + '</button></div>';
+    } else if (ed && (b.status === 'done' || b.status === 'no_show')) {
+      h += '<div class="scd-acts"><button class="btn sm ghost" type="button" data-st="confirmed">' + esc(m('undo')) + '</button></div>';
+    } else if (ed && b.status === 'cancelled') {
+      h += '<div class="scd-acts">' + waBtn(b, 'cancel', m('wa_cancel')) + '</div>';
+    }
+    $('#scdBody').innerHTML = h;
+    $('#scDrawer').hidden = false;
+    var f = $('#scEdit');
+    if (f) {
+      f.day.addEventListener('change', function () { slots(b); });
+      f.type.addEventListener('change', function () { slots(b); });
+      f.addEventListener('submit', function (e) { e.preventDefault(); save(b); });
+      slots(b);
+    }
+    render();
+  }
+  function closeDrawer() { $('#scDrawer').hidden = true; openId = null; render(); }
+
+  function slots(b) {
+    var f = $('#scEdit'); if (!f) return;
+    var sel = f.slot, day = f.day.value, type = f.type.value;
+    sel.innerHTML = '<option value="">' + esc(m('loading')) + '</option>';
+    if (!day) return;
+    sb.rpc('team_free_times', { p_doctor: b.doctor_id, p_type: type, p_day: day, p_exclude: b.id }).then(function (r) {
+      if (r.error) { sel.innerHTML = '<option value="">—</option>'; return A.fail(r.error); }
+      var times = (r.data || []).map(function (x) { return typeof x === 'string' ? x : x.team_free_times; });
+      var curT = new Date(b.starts_at).getTime();
+      sel.innerHTML = times.length ? times.map(function (t) { var same = new Date(t).getTime() === curT; return '<option value="' + esc(t) + '"' + (same ? ' selected' : '') + '>' + esc(fTime(t)) + (same ? ' ' + esc(m('cur')) : '') + '</option>'; }).join('') : '<option value="">' + esc(m('no_free')) + '</option>';
+    });
+  }
+
+  function save(b) {
+    var f = $('#scEdit'), msg = $('#scMsg');
+    if (!f.slot.value) { msg.className = 'form-msg err'; msg.textContent = m('no_free'); return; }
+    var start = new Date(f.slot.value).toISOString(), note = f.note.value.trim();
+    if (start === new Date(b.starts_at).toISOString() && f.type.value === b.visit_type && note === (b.note || '')) { msg.className = 'form-msg'; msg.textContent = m('nothing'); return; }
+    f.querySelector('button[type=submit]').disabled = true;
+    sb.rpc('team_booking_edit', { p_id: b.id, p_start: start, p_type: f.type.value, p_note: note }).then(function (r) {
+      f.querySelector('button[type=submit]').disabled = false;
+      if (r.error) { msg.className = 'form-msg err'; msg.textContent = r.error.message; return slots(b); }
+      var res = r.data || {}, kind = res.moved ? 'moved' : 'changed';
+      var after = function (sent) {
+        load().then(function () {
+          var nb = byId(b.id) || b;
+          var note2 = res.changed ? '<div class="scd-note">' + esc(sent ? m('emailed') : (res.has_email ? m('saved') : m('no_email'))) + '<div>' + waBtn(nb, kind, m('wa_update')) + '</div></div>' : '<div class="scd-note">' + esc(m('saved')) + '</div>';
+          drawer(nb, note2);
+        });
+      };
+      if (res.changed && res.has_email) mail(res.token, kind).then(function (x) { after(!!(x && x.sent)); }); else after(false);
+    });
+  }
+
+  function setStatus(b, st) {
+    if (st === 'cancelled' && !confirm(m('cancel_q').replace('%s', b.patient_name))) return;
+    sb.rpc('team_booking_status', { p_id: b.id, p_status: st }).then(function (r) {
+      if (r.error) return A.fail(r.error);
+      var after = function (sent) {
+        load().then(function () {
+          var nb = byId(b.id) || b;
+          drawer(nb, st === 'cancelled' ? '<div class="scd-note">' + esc(sent ? m('emailed') : (b.email ? m('saved') : m('no_email'))) + '</div>' : '');
+          A.toast(m('saved'));
+        });
+      };
+      if (st === 'cancelled' && b.email) mail(b.token, 'cancel').then(function (x) { after(!!(x && x.sent)); }); else after(false);
+    });
+  }
+
+  function onClick(e) {
+    var t = e.target;
+    var ev = t.closest('.sc-ev'); if (ev) { var b = byId(ev.dataset.id); if (b) drawer(b); return; }
+    if (t.closest('[data-close]')) return closeDrawer();
+    var go = t.closest('[data-go]');
+    if (go) { var g = +go.dataset.go; cur = g === 0 ? dayStr() : addDays(cur, g * nDays()); load(); return; }
+    var md = t.closest('[data-mode]'); if (md) { mode = md.dataset.mode; load(); return; }
+    var st = t.closest('button[data-st]'); if (st && openId) { var bb = byId(openId); if (bb) setStatus(bb, st.dataset.st); }
+  }
+
+  /* ---------- wiring ---------- */
+  function activate() {
+    if (!built) { build(); built = true; }
+    sb.rpc('my_doctor').then(function (r) { myDoc = (r && r.data) || null; load(); });
+    clearInterval(timer);
+    timer = setInterval(function () { if (!$('#tab-schedule').hidden && document.visibilityState === 'visible') load(); }, 60000);
+  }
+  var btn = $('.tabs button[data-tab=schedule]');
+  if (btn) btn.addEventListener('click', activate);
+  document.addEventListener('be:role', function () {
+    if (A.role() === 'doctor' && btn) btn.click();
+    else if (btn && btn.classList.contains('on')) activate();
+  });
+  var langNow = document.documentElement.lang;
+  new MutationObserver(function () {
+    if (document.documentElement.lang === langNow || !built) return;
+    langNow = document.documentElement.lang; build();
+    if (!$('#tab-schedule').hidden) load();
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+})();

@@ -96,6 +96,7 @@
   var lang = 'en';
   try { lang = localStorage.getItem('be-admin-lang') || ((navigator.language || '').slice(0, 2) === 'ar' ? 'ar' : 'en'); } catch (e) {}
   var qLang = (location.search.match(/[?&]lang=(en|ar)\b/) || [])[1]; if (qLang) lang = qLang;
+  Object.assign(M.en, { tab_schedule: 'Schedule' }); Object.assign(M.ar, { tab_schedule: 'الجدول' });
   Object.assign(M.en, { r_doctor: 'Doctor', r_owner: 'Owner', r_admin: 'Admin', r_supervisor: 'Supervisor', r_viewer: 'Viewer', role: 'Role', t_active: 'Active', t_pending: 'Invite sent', t_you: 'you', t_remove: 'Remove', t_removed: 'Removed', t_rm_q: 'Remove %s from the team? They will lose access to the admin console.', t_invited: 'Invite sent to %s as %r. They should open the email from Supabase (check Spam) and choose a password.', t_updated: '%s already had an account: they are now %r and can sign in.', ro_note: 'You have view-only access. Ask an admin if you need to change something.', inv_h: 'Welcome! Choose your password', inv_p: 'You were invited to the Breathe Easy admin console. Use at least 10 characters.' });
   Object.assign(M.ar, { r_doctor: 'طبيب', r_owner: 'مالك', r_admin: 'مسؤول', r_supervisor: 'مشرف', r_viewer: 'مُشاهد', role: 'الدور', t_active: 'نشط', t_pending: 'تم إرسال الدعوة', t_you: 'أنت', t_remove: 'إزالة', t_removed: 'تمت الإزالة', t_rm_q: 'إزالة %s من الفريق؟ سيفقد الوصول إلى لوحة التحكم.', t_invited: 'تم إرسال دعوة إلى %s بدور %r. يجب أن يفتح رسالة Supabase (وراجع Spam) ويختار كلمة مرور.', t_updated: 'لدى %s حساب بالفعل: أصبح الآن %r ويمكنه تسجيل الدخول.', ro_note: 'لديك صلاحية المشاهدة فقط. اطلب من المسؤول إذا احتجت لتغيير شيء.', inv_h: 'أهلًا بك! اختر كلمة المرور', inv_p: 'تمت دعوتك إلى لوحة تحكم عيادة تنفّس بسهولة. استخدم ١٠ أحرف على الأقل.' });
   Object.assign(M.en, { reset_sent: 'Done. If this email belongs to an admin, a reset link is on its way. Open the NEWEST email from Supabase (check Spam) and click the link.', pw_saved: 'Password saved. Welcome back!', reset_bad: 'This reset link has expired or was already used. Ask for a new one.' });
@@ -237,7 +238,7 @@
         .map(function (r) { return '<option value="' + r + '"' + (r === 'supervisor' ? ' selected' : '') + '>' + esc(m('r_' + r)) + '</option>'; }).join('');
     }
     var on = $('.tabs button.on');
-    if (on && getComputedStyle(on).display === 'none') $('.tabs button[data-tab=' + (ROLE === 'doctor' ? 'today' : 'dash') + ']').click();
+    if (on && getComputedStyle(on).display === 'none') $('.tabs button[data-tab=' + (ROLE === 'doctor' ? 'schedule' : 'dash') + ']').click();
   }
   function loadRole(then) {
     sb.rpc('my_role').then(function (r) { ROLE = (r && r.data) || 'viewer'; applyRole(); if (then) then(); if (can('admin')) loadTeam(); document.dispatchEvent(new Event('be:role')); });
