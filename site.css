@@ -1212,3 +1212,6 @@ img,video,svg,iframe{max-width:100%}
   .hero-visual{max-width:200px}
   .brand strong{font-size:.92rem}
 }
+
+/* Book online buttons: shown only when online booking is switched on */
+.btn[data-book-online][hidden]{display:none!important}

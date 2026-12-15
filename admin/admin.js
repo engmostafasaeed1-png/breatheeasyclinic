@@ -11,7 +11,7 @@
   var AR_T = {
     setup_h: 'لوحة التحكم غير متصلة بعد', setup_p: 'لم تتم إضافة رابط ومفتاح Supabase إلى الموقع بعد. بعد إضافتهما تصبح هذه الصفحة صفحة دخول المسؤول.',
     login_h: 'لوحة تحكم العيادة', send_link: 'أرسل لي رابط تسجيل الدخول', code_lbl: 'أو اكتب الكود المكوّن من ٦ أرقام من البريد', code_btn: 'دخول بالكود', use_pw: 'تسجيل الدخول بكلمة مرور بدلًا من ذلك', first_time: 'أول مرة؟ أنشئ حساب المسؤول', create_acc: 'إنشاء الحساب', back_login: 'لدي حساب بالفعل، تسجيل الدخول', login_p: 'سجّل الدخول بحساب المسؤول.', email: 'البريد الإلكتروني', password: 'كلمة المرور', sign_in: 'تسجيل الدخول',
-    console: 'لوحة التحكم', tab_dash: 'الزوار', tab_news: 'شريط الأخبار', tab_photos: 'الصور', tab_settings: 'الإعدادات',
+    console: 'لوحة التحكم', tab_dash: 'الزوار', tab_today: 'اليوم', tab_bookings: 'الحجوزات', tab_news: 'شريط الأخبار', tab_photos: 'الصور', tab_settings: 'الإعدادات',
     view_site: 'عرض الموقع ↗', sign_out: 'تسجيل الخروج',
     dash_h: 'الزوار', dash_p: 'إحصاءات زيارات مجهولة الهوية من الموقع (بتوقيت القاهرة). زياراتك أنت من هذا الجهاز لا تُحتسب.',
     daily_h: 'الزوار يوميًا', show_table: 'عرض كجدول', pages_h: 'أكثر الصفحات زيارة', refs_h: 'من أين جاء الزوار', dev_h: 'الأجهزة', lang_h: 'اللغة',
@@ -96,8 +96,8 @@
   var lang = 'en';
   try { lang = localStorage.getItem('be-admin-lang') || ((navigator.language || '').slice(0, 2) === 'ar' ? 'ar' : 'en'); } catch (e) {}
   var qLang = (location.search.match(/[?&]lang=(en|ar)\b/) || [])[1]; if (qLang) lang = qLang;
-  Object.assign(M.en, { r_owner: 'Owner', r_admin: 'Admin', r_supervisor: 'Supervisor', r_viewer: 'Viewer', role: 'Role', t_active: 'Active', t_pending: 'Invite sent', t_you: 'you', t_remove: 'Remove', t_removed: 'Removed', t_rm_q: 'Remove %s from the team? They will lose access to the admin console.', t_invited: 'Invite sent to %s as %r. They should open the email from Supabase (check Spam) and choose a password.', t_updated: '%s already had an account: they are now %r and can sign in.', ro_note: 'You have view-only access. Ask an admin if you need to change something.', inv_h: 'Welcome! Choose your password', inv_p: 'You were invited to the Breathe Easy admin console. Use at least 10 characters.' });
-  Object.assign(M.ar, { r_owner: 'مالك', r_admin: 'مسؤول', r_supervisor: 'مشرف', r_viewer: 'مُشاهد', role: 'الدور', t_active: 'نشط', t_pending: 'تم إرسال الدعوة', t_you: 'أنت', t_remove: 'إزالة', t_removed: 'تمت الإزالة', t_rm_q: 'إزالة %s من الفريق؟ سيفقد الوصول إلى لوحة التحكم.', t_invited: 'تم إرسال دعوة إلى %s بدور %r. يجب أن يفتح رسالة Supabase (وراجع Spam) ويختار كلمة مرور.', t_updated: 'لدى %s حساب بالفعل: أصبح الآن %r ويمكنه تسجيل الدخول.', ro_note: 'لديك صلاحية المشاهدة فقط. اطلب من المسؤول إذا احتجت لتغيير شيء.', inv_h: 'أهلًا بك! اختر كلمة المرور', inv_p: 'تمت دعوتك إلى لوحة تحكم عيادة تنفّس بسهولة. استخدم ١٠ أحرف على الأقل.' });
+  Object.assign(M.en, { r_doctor: 'Doctor', r_owner: 'Owner', r_admin: 'Admin', r_supervisor: 'Supervisor', r_viewer: 'Viewer', role: 'Role', t_active: 'Active', t_pending: 'Invite sent', t_you: 'you', t_remove: 'Remove', t_removed: 'Removed', t_rm_q: 'Remove %s from the team? They will lose access to the admin console.', t_invited: 'Invite sent to %s as %r. They should open the email from Supabase (check Spam) and choose a password.', t_updated: '%s already had an account: they are now %r and can sign in.', ro_note: 'You have view-only access. Ask an admin if you need to change something.', inv_h: 'Welcome! Choose your password', inv_p: 'You were invited to the Breathe Easy admin console. Use at least 10 characters.' });
+  Object.assign(M.ar, { r_doctor: 'طبيب', r_owner: 'مالك', r_admin: 'مسؤول', r_supervisor: 'مشرف', r_viewer: 'مُشاهد', role: 'الدور', t_active: 'نشط', t_pending: 'تم إرسال الدعوة', t_you: 'أنت', t_remove: 'إزالة', t_removed: 'تمت الإزالة', t_rm_q: 'إزالة %s من الفريق؟ سيفقد الوصول إلى لوحة التحكم.', t_invited: 'تم إرسال دعوة إلى %s بدور %r. يجب أن يفتح رسالة Supabase (وراجع Spam) ويختار كلمة مرور.', t_updated: 'لدى %s حساب بالفعل: أصبح الآن %r ويمكنه تسجيل الدخول.', ro_note: 'لديك صلاحية المشاهدة فقط. اطلب من المسؤول إذا احتجت لتغيير شيء.', inv_h: 'أهلًا بك! اختر كلمة المرور', inv_p: 'تمت دعوتك إلى لوحة تحكم عيادة تنفّس بسهولة. استخدم ١٠ أحرف على الأقل.' });
   Object.assign(M.en, { reset_sent: 'Done. If this email belongs to an admin, a reset link is on its way. Open the NEWEST email from Supabase (check Spam) and click the link.', pw_saved: 'Password saved. Welcome back!', reset_bad: 'This reset link has expired or was already used. Ask for a new one.' });
   Object.assign(M.ar, { reset_sent: 'تم. إذا كان هذا البريد لحساب مسؤول فسيصلك رابط إعادة التعيين. افتح أحدث رسالة من Supabase (وراجع Spam) واضغط الرابط.', pw_saved: 'تم حفظ كلمة المرور. أهلًا بعودتك!', reset_bad: 'انتهت صلاحية رابط إعادة التعيين أو تم استخدامه. اطلب رابطًا جديدًا.' });
   var m = function (k) { return M[lang][k] || k; };
@@ -121,6 +121,8 @@
   setLang(lang);
   if (!cfg.url || !cfg.key || !window.supabase) { $('#scrSetup').hidden = false; return; }
   sb = window.supabase.createClient(cfg.url, cfg.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'implicit' } });
+  window.BE_ADMIN = { sb: sb, url: cfg.url.replace(/\/$/, ''), key: cfg.key, toast: toast, fail: fail,
+    role: function () { return ROLE; }, can: function (r) { return can(r); }, applyRole: function () { if (ROLE) applyRole(); } };
   var recovering = /type=(recovery|invite)/.test(location.hash), inviting = /type=invite/.test(location.hash);
   var recoveryErr = /error_code=|error=/.test(location.hash);
   sb.auth.onAuthStateChange(function (ev, session) {
@@ -219,7 +221,7 @@
 
 
   /* ---------- roles & team ---------- */
-  var ROLE = '', RANK = { owner: 4, admin: 3, supervisor: 2, viewer: 1 };
+  var ROLE = '', RANK = { owner: 4, admin: 3, supervisor: 2, viewer: 1, doctor: 1 };
   var can = function (min) { return (RANK[ROLE] || 0) >= RANK[min]; };
   function applyRole() {
     document.body.setAttribute('data-role', ROLE);
@@ -228,17 +230,17 @@
     lock('.edit-sup', !can('supervisor')); lock('.edit-adm', !can('admin'));
     var note = $('#roNote');
     if (!note) { note = document.createElement('p'); note.id = 'roNote'; note.className = 'ro-note'; $('.main').insertBefore(note, $('.main').firstChild); }
-    note.hidden = can('supervisor'); note.textContent = m('ro_note');
+    note.hidden = can('supervisor') || ROLE === 'doctor'; note.textContent = m('ro_note');
     var sel = $('#teamRole');
     if (sel) {
       sel.innerHTML = ['viewer', 'supervisor', 'admin', 'owner'].filter(function (r) { return r !== 'owner' || ROLE === 'owner'; })
         .map(function (r) { return '<option value="' + r + '"' + (r === 'supervisor' ? ' selected' : '') + '>' + esc(m('r_' + r)) + '</option>'; }).join('');
     }
     var on = $('.tabs button.on');
-    if (on && getComputedStyle(on).display === 'none') $('.tabs button[data-tab=dash]').click();
+    if (on && getComputedStyle(on).display === 'none') $('.tabs button[data-tab=' + (ROLE === 'doctor' ? 'today' : 'dash') + ']').click();
   }
   function loadRole(then) {
-    sb.rpc('my_role').then(function (r) { ROLE = (r && r.data) || 'viewer'; applyRole(); if (then) then(); if (can('admin')) loadTeam(); });
+    sb.rpc('my_role').then(function (r) { ROLE = (r && r.data) || 'viewer'; applyRole(); if (then) then(); if (can('admin')) loadTeam(); document.dispatchEvent(new Event('be:role')); });
   }
   var teamRows = [];
   function loadTeam() {
@@ -248,12 +250,14 @@
   function renderTeam() {
     var f = function (t) { return t ? new Date(t).toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Cairo' }) : '—'; };
     var editable = function (x) { return !x.is_me && (ROLE === 'owner' || x.role !== 'owner'); };
-    var opts = function (cur) {
-      return ['viewer', 'supervisor', 'admin', 'owner'].filter(function (r) { return r !== 'owner' || ROLE === 'owner'; })
-        .map(function (r) { return '<option value="' + r + '"' + (r === cur ? ' selected' : '') + '>' + esc(m('r_' + r)) + '</option>'; }).join('');
+    var opts = function (cur, doc) {
+      var v = cur === 'doctor' ? 'doctor:' + (doc || '') : cur;
+      return ['viewer', 'doctor:wael', 'doctor:hedya', 'supervisor', 'admin', 'owner'].filter(function (r) { return r !== 'owner' || ROLE === 'owner'; })
+        .map(function (r) { return '<option value="' + r + '"' + (r === v ? ' selected' : '') + '>' + esc(r.indexOf('doctor:') === 0 ? m('r_doctor') + ' · ' + m('doc_' + r.slice(7)) : m('r_' + r)) + '</option>'; }).join('')
+        + (v === 'doctor:' ? '<option value="doctor:" selected>' + esc(m('r_doctor')) + '</option>' : '');
     };
     $('#teamRows').innerHTML = teamRows.map(function (x) {
-      var role = editable(x) ? '<select data-uid="' + x.user_id + '" aria-label="' + esc(m('role')) + '">' + opts(x.role) + '</select>' : '<span class="rb r-' + x.role + '">' + esc(m('r_' + x.role)) + '</span>';
+      var role = editable(x) ? '<select data-uid="' + x.user_id + '" aria-label="' + esc(m('role')) + '">' + opts(x.role, x.doctor_id) + '</select>' : '<span class="rb r-' + x.role + '">' + esc(m('r_' + x.role)) + (x.role === 'doctor' && x.doctor_id ? ' · ' + esc(m('doc_' + x.doctor_id)) : '') + '</span>';
       var st = x.confirmed ? '<span class="pill">' + esc(m('t_active')) + '</span>' : '<span class="pill off">' + esc(m('t_pending')) + '</span>';
       var del = editable(x) ? '<button class="btn sm danger" type="button" data-rm="' + x.user_id + '" data-em="' + esc(x.email) + '">' + esc(m('t_remove')) + '</button>' : '';
       return '<tr><td dir="ltr">' + esc(x.email) + (x.is_me ? '<span class="you">(' + esc(m('t_you')) + ')</span>' : '') + '</td><td>' + role + '</td><td>' + st + '</td><td>' + esc(f(x.last_sign_in_at)) + '</td><td>' + del + '</td></tr>';
@@ -261,7 +265,12 @@
   }
   $('#teamRows').addEventListener('change', function (e) {
     var s = e.target.closest('select[data-uid]'); if (!s) return;
-    sb.rpc('team_set_role', { p_user: s.dataset.uid, p_role: s.value }).then(function (r) { if (r.error) { fail(r.error); return loadTeam(); } toast(m('saved')); loadTeam(); });
+    var v = s.value, doc = v.indexOf('doctor:') === 0 ? v.slice(7) : null, role = doc !== null ? 'doctor' : v;
+    sb.rpc('team_set_role', { p_user: s.dataset.uid, p_role: role }).then(function (r) {
+      if (r.error) { fail(r.error); return loadTeam(); }
+      if (!doc) { toast(m('saved')); return loadTeam(); }
+      sb.rpc('team_set_doctor', { p_user: s.dataset.uid, p_doctor: doc }).then(function (r2) { if (r2.error) fail(r2.error); else toast(m('saved')); loadTeam(); });
+    });
   });
   $('#teamRows').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-rm]'); if (!b) return;

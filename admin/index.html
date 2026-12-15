@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="admin.css?v=6">
+<link rel="stylesheet" href="admin.css?v=7">
 </head>
 <body>
 
@@ -73,6 +73,8 @@
     <div class="side-brand"><img src="../assets/logo-mark.png" alt="" width="36" height="37"><span><strong>Breathe Easy</strong><small data-t="console">Admin console</small></span></div>
     <nav class="tabs" role="tablist">
       <button role="tab" data-tab="dash" class="on"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/></svg><span data-t="tab_dash">Visitors</span></button>
+      <button role="tab" data-tab="today"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/></svg><span data-t="tab_today">Today</span></button>
+      <button role="tab" data-tab="bookings"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h4M7 17h7"/></svg><span data-t="tab_bookings">Bookings</span></button>
       <button role="tab" data-tab="hours"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-t="tab_hours">Doctors &amp; hours</span></button>
       <button role="tab" data-tab="news"><svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5"/></svg><span data-t="tab_news">News bar</span></button>
       <button role="tab" data-tab="announce"><svg viewBox="0 0 24 24"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg><span data-t="tab_ann">Announcement</span></button>
@@ -177,6 +179,9 @@
         </form>
       </div>
     </section>
+
+    <section class="panel" id="tab-today" hidden></section>
+    <section class="panel" id="tab-bookings" hidden></section>
 
     <!-- Doctors & hours -->
     <section class="panel" id="tab-hours" hidden>
@@ -301,6 +306,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="vendor/supabase.js?v=2.119.2"></script>
 <script src="../config.js?v=admin"></script>
-<script src="admin.js?v=9"></script>
+<script src="admin.js?v=10"></script>
+<script src="bookings.js?v=1"></script>
 </body>
 </html>

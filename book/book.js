@@ -1,0 +1,291 @@
+/* Breathe Easy — online booking (Phase 1: in-clinic visits, paid at the clinic).
+   All rules live in the database (booking_* functions); this page only shows and asks. */
+(function () {
+  'use strict';
+  var cfg = window.BE_SUPA || {}, DEF = window.BE_DEFAULTS || {};
+  var AR = document.documentElement.lang === 'ar';
+  var TZ = 'Africa/Cairo', LOC = AR ? 'ar-EG' : 'en-GB';
+  var app = document.getElementById('bkApp');
+  var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+
+  var T = AR ? {
+    h1: 'احجز موعد كشف', lead: 'اختر الطبيب والموعد المناسب. الدفع في العيادة يوم الزيارة.',
+    s1: 'اختر الطبيب', s2: 'نوع الزيارة', s3: 'اختر اليوم والوقت', s4: 'بياناتك',
+    first: 'كشف جديد', first_d: 'زيارة أولى أو مشكلة جديدة', fu: 'متابعة', fu_d: 'لمراجعة نتيجة أو علاج سابق', min: 'دقيقة',
+    no_days: 'لا توجد مواعيد متاحة خلال الأيام القادمة. اتصل بنا أو راسلنا على واتساب.',
+    pick_day: 'اختر يومًا لعرض المواعيد', free: 'متاح', cairo: 'كل المواعيد بتوقيت القاهرة',
+    name: 'الاسم بالكامل', phone: 'رقم الموبايل', email: 'البريد الإلكتروني (اختياري، لإرسال التأكيد والتذكير)', note: 'سبب الزيارة باختصار (اختياري)',
+    bad_name: 'اكتب اسمك (حرفان على الأقل).', bad_phone: 'اكتب رقم موبايل مصري صحيحًا، مثل 01012345678.', bad_email: 'البريد الإلكتروني غير صحيح.',
+    sum: 'ملخص الحجز', doc: 'الطبيب', visit: 'الزيارة', when: 'الموعد', where: 'المكان', where_v: 'THE CLINICS، عيادة ٣١١، التجمع الخامس',
+    pay: 'الدفع', pay_v: 'في العيادة يوم الزيارة', choose: 'اختر موعدًا أولًا', confirm: 'تأكيد الحجز', sending: 'جارٍ الحجز…',
+    consent: 'المواعيد عبر الإنترنت للكشف في العيادة فقط. في الحالات الطارئة (ضيق تنفس شديد أو ألم بالصدر) اتصل بالإسعاف ١٢٣.',
+    privacy: 'نستخدم بياناتك فقط لإدارة موعدك وتذكيرك به.',
+    done_h: 'تم تأكيد حجزك', done_p: 'نراك في العيادة. احفظ الرابط بالأسفل لمراجعة موعدك أو تغييره أو إلغائه.',
+    link: 'رابط حجزك الخاص', copy: 'نسخ', copied: 'تم النسخ', cal: 'إضافة إلى التقويم', wa: 'تواصل معنا على واتساب', another: 'حجز موعد آخر',
+    mail_note: 'أرسلنا التأكيد إلى بريدك، وسنذكّرك قبل الموعد بيوم وقبله بساعة.',
+    m_h: 'حجزك', st_confirmed: 'مؤكد', st_cancelled: 'ملغى', st_done: 'تمت الزيارة', st_no_show: 'لم يحضر', st_held: 'قيد التأكيد',
+    cancel: 'إلغاء الموعد', cancel_q: 'هل تريد إلغاء هذا الموعد؟', cancelled: 'تم إلغاء موعدك.', move: 'تغيير الموعد', move_h: 'اختر موعدًا جديدًا', moved: 'تم تغيير موعدك.', keep: 'رجوع',
+    cant: 'لتغيير أو إلغاء هذا الموعد الآن، اتصل بالعيادة.', moved_once: 'يمكن تغيير الموعد مرة واحدة عبر الإنترنت.',
+    not_found: 'لم نجد هذا الحجز', not_found_p: 'الرابط غير مكتمل. استخدم الرابط من رسالة التأكيد أو اتصل بنا.',
+    closed_h: 'الحجز عبر الإنترنت يبدأ قريبًا', closed_p: 'إلى ذلك الحين، احجز بالاتصال بنا أو على واتساب.',
+    err: 'حدث خطأ. حاول مرة أخرى أو اتصل بنا.', call: 'اتصل بنا', home: 'الصفحة الرئيسية', taken: 'هذا الموعد لم يعد متاحًا. اختر موعدًا آخر.',
+    wael: 'د. وائل عبد الفتاح', wael_r: 'أستاذ مساعد واستشاري الأمراض الصدرية · مناظير الشعب الهوائية',
+    hedya: 'د. هدية سعيد محمد', hedya_r: 'أستاذ مساعد الأمراض الصدرية – جامعة عين شمس',
+    days: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'], and: ' و'
+  } : {
+    h1: 'Book a clinic visit', lead: 'Choose your doctor and a time that suits you. You pay at the clinic on the day.',
+    s1: 'Choose your doctor', s2: 'Type of visit', s3: 'Pick a day and time', s4: 'Your details',
+    first: 'New consultation', first_d: 'First visit or a new problem', fu: 'Follow-up', fu_d: 'To review results or treatment', min: 'min',
+    no_days: 'No times are free in the coming days. Please call or WhatsApp us.',
+    pick_day: 'Pick a day to see the times', free: 'free', cairo: 'All times are Cairo time',
+    name: 'Full name', phone: 'Mobile number', email: 'Email (optional, for your confirmation and reminders)', note: 'Reason for the visit, briefly (optional)',
+    bad_name: 'Please enter your name (at least 2 letters).', bad_phone: 'Please enter a valid Egyptian mobile number, like 01012345678.', bad_email: 'This email address doesn’t look right.',
+    sum: 'Your booking', doc: 'Doctor', visit: 'Visit', when: 'When', where: 'Where', where_v: 'THE CLINICS, Clinic 311, Fifth Settlement',
+    pay: 'Payment', pay_v: 'At the clinic on the day', choose: 'Pick a time first', confirm: 'Confirm booking', sending: 'Booking…',
+    consent: 'Online booking is for clinic visits only. In an emergency (severe breathlessness or chest pain) call an ambulance on 123.',
+    privacy: 'We use your details only to manage and remind you of your visit.',
+    done_h: 'You’re booked', done_p: 'See you at the clinic. Keep the link below to check, move or cancel your visit.',
+    link: 'Your private booking link', copy: 'Copy', copied: 'Copied', cal: 'Add to calendar', wa: 'WhatsApp us', another: 'Book another visit',
+    mail_note: 'We’ve emailed your confirmation, and we’ll remind you a day and an hour before.',
+    m_h: 'Your booking', st_confirmed: 'Confirmed', st_cancelled: 'Cancelled', st_done: 'Visit done', st_no_show: 'Missed', st_held: 'Pending',
+    cancel: 'Cancel visit', cancel_q: 'Cancel this visit?', cancelled: 'Your visit is cancelled.', move: 'Change time', move_h: 'Pick a new time', moved: 'Your visit has moved.', keep: 'Back',
+    cant: 'To change or cancel this visit now, please call the clinic.', moved_once: 'A visit can be moved online once.',
+    not_found: 'We couldn’t find this booking', not_found_p: 'The link is incomplete. Use the link from your confirmation, or call us.',
+    closed_h: 'Online booking opens soon', closed_p: 'Until then, book by calling us or on WhatsApp.',
+    err: 'Something went wrong. Please try again or call us.', call: 'Call us', home: 'Home page', taken: 'This time is no longer free. Please pick another.',
+    wael: 'Dr. Wael Abdel Fattah', wael_r: 'Assistant Professor and Consultant in Pulmonology · Bronchoscopy',
+    hedya: 'Dr. Hedya Said Mohammed', hedya_r: 'Assistant Professor of Pulmonology, Ain Shams University',
+    days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], and: ' and '
+  };
+  var LONGDAYS = AR ? T.days : ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  var PHONE = (DEF.phones && DEF.phones[0]) || '01507518952', WA = '2' + (DEF.whatsapp || '01128514549');
+  var HOME = AR ? '../' : '../';
+
+  /* ---------- server ---------- */
+  var base = (cfg.url || '').replace(/\/$/, '');
+  function rpc(fn, args) {
+    return fetch(base + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cfg.key }, body: JSON.stringify(args || {}) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) { var e = new Error((j && j.message) || 'error'); e.server = true; throw e; } return j; }); });
+  }
+  function settings() {
+    return fetch(base + '/rest/v1/settings?select=key,value&key=in.(booking,schedule)', { headers: { apikey: cfg.key } })
+      .then(function (r) { return r.json(); })
+      .then(function (rows) { var o = {}; (rows || []).forEach(function (x) { o[x.key] = x.value; }); return o; });
+  }
+  function sendEmail(token, kind) {
+    try { fetch(base + '/functions/v1/booking-email', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cfg.key }, body: JSON.stringify({ token: token, kind: kind || 'confirm' }) }).catch(function () {}); } catch (e) {}
+  }
+
+  /* ---------- dates (always Cairo time) ---------- */
+  var fDay = new Intl.DateTimeFormat('en-CA', { timeZone: TZ });
+  var fTime = new Intl.DateTimeFormat(LOC, { timeZone: TZ, hour: 'numeric', minute: '2-digit', hour12: true });
+  var fLong = new Intl.DateTimeFormat(LOC, { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long' });
+  var fUtc = new Intl.DateTimeFormat(LOC, { timeZone: 'UTC', hour: 'numeric', minute: '2-digit' });
+  var fNum =new Intl.DateTimeFormat(LOC, { timeZone: TZ, day: 'numeric' });
+  var num = function (n) { return Number(n).toLocaleString(LOC); };
+  var dayKey = function (iso) { return fDay.format(new Date(iso)); };
+  var dowOf = function (key) { return new Date(key + 'T12:00:00Z').getUTCDay(); };
+  var whenText = function (iso) { return fLong.format(new Date(iso)) + (AR ? '، ' : ', ') + fTime.format(new Date(iso)); };
+  function hm(s) { var p = s.split(':'), h = +p[0], mm = p[1]; if (AR) return fUtc.format(new Date(Date.UTC(2026, 0, 1, h, +mm))); var ap = h >= 12 ? 'pm' : 'am', h12 = h % 12 || 12; return h12 + (mm === '00' ? '' : ':' + mm) + ' ' + ap; }
+
+  function docHours(sched, id) {
+    var days = (sched && sched.days) || DEF.schedule || {}, groups = {};
+    [6, 0, 1, 2, 3, 4, 5].forEach(function (d) { var x = days[d]; if (x && x.id === id) { var k = x.from + '-' + x.to; (groups[k] = groups[k] || []).push(T.days[d]); } });
+    return Object.keys(groups).map(function (k) { var p = k.split('-'); return groups[k].join(T.and) + (AR ? ' من ' + hm(p[0]) + ' إلى ' + hm(p[1]) : ' ' + hm(p[0]) + '–' + hm(p[1])); }).join(' · ');
+  }
+
+  /* ---------- .ics calendar file ---------- */
+  function ics(b) {
+    var z = function (iso) { return new Date(iso).toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''); };
+    var txt = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Breathe Easy Clinic//Booking//EN', 'BEGIN:VEVENT',
+      'UID:' + b.token + '@breatheeasyclinic.com', 'DTSTAMP:' + z(new Date().toISOString()), 'DTSTART:' + z(b.starts_at), 'DTEND:' + z(b.ends_at),
+      'SUMMARY:' + (AR ? 'موعد عيادة تنفّس بسهولة – ' : 'Breathe Easy Clinic – ') + T[b.doctor_id],
+      'LOCATION:THE CLINICS\\, Clinic 311\\, South 90th Street\\, Fifth Settlement\\, New Cairo',
+      'DESCRIPTION:' + location.href.split('?')[0] + '?t=' + b.token,
+      'BEGIN:VALARM', 'TRIGGER:-PT2H', 'ACTION:DISPLAY', 'DESCRIPTION:Breathe Easy Clinic', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([txt], { type: 'text/calendar' }));
+    a.download = 'breathe-easy-visit.ics'; document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  var tick = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+  var info = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 8v5M12 16.5v.5"/></svg>';
+  function contactButtons() {
+    return '<div class="bk-actions"><a class="bk-btn" href="tel:+2' + esc(PHONE) + '">' + esc(T.call) + ' ' + esc(PHONE) + '</a>' +
+      '<a class="bk-btn ghost" href="https://wa.me/' + esc(WA) + '" target="_blank" rel="noopener">' + esc(T.wa) + '</a></div>';
+  }
+  function message(h, p, ok) {
+    app.innerHTML = '<div class="bk-done"><div class="bk-tick' + (ok ? '' : ' off') + '">' + (ok ? tick : info) + '</div><h1>' + esc(h) + '</h1><p class="bk-lead">' + esc(p) + '</p>' + contactButtons() +
+      '<a href="' + HOME + '">' + esc(T.home) + '</a></div>';
+  }
+
+  /* ---------- slot picker (used by booking and by "change time") ---------- */
+  function slotPicker(host, doctor, type, onPick, selected) {
+    host.innerHTML = '<p class="bk-loading"><span class="bk-spin"></span></p>';
+    rpc('booking_slots', { p_doctor: doctor, p_type: type, p_days: 31 }).then(function (rows) {
+      var byDay = {}, order = [];
+      (rows || []).forEach(function (s) { var k = dayKey(s.starts_at); if (!byDay[k]) { byDay[k] = []; order.push(k); } byDay[k].push(s); });
+      if (!order.length) { host.innerHTML = '<p class="bk-empty">' + esc(T.no_days) + '</p>'; onPick(null); return; }
+      var cur = selected && byDay[dayKey(selected)] ? dayKey(selected) : order[0];
+      function draw() {
+        host.innerHTML = '<div class="bk-days" role="group" aria-label="' + esc(T.s3) + '">' + order.map(function (k) {
+          return '<button type="button" class="bk-day" data-k="' + k + '" aria-pressed="' + (k === cur) + '"><small>' + esc(T.days[dowOf(k)]) + '</small><b>' + esc(fNum.format(new Date(k + 'T12:00:00Z'))) + '</b><i>' + num(byDay[k].length) + ' ' + esc(T.free) + '</i></button>';
+        }).join('') + '</div><div class="bk-times" role="group" aria-label="' + esc(LONGDAYS[dowOf(cur)]) + '">' + byDay[cur].map(function (s) {
+          return '<button type="button" class="bk-time" data-s="' + esc(s.starts_at) + '" data-e="' + esc(s.ends_at) + '" aria-pressed="' + (selected === s.starts_at) + '">' + esc(fTime.format(new Date(s.starts_at))) + '</button>';
+        }).join('') + '</div><p class="bk-small" style="margin-top:10px">' + esc(T.cairo) + '</p>';
+      }
+      draw();
+      host.onclick = function (e) {
+        var d = e.target.closest('.bk-day'), t = e.target.closest('.bk-time');
+        if (d) { cur = d.dataset.k; selected = null; draw(); onPick(null); var nb = host.querySelector('.bk-day[data-k="' + cur + '"]'); if (nb) nb.focus(); }
+        if (t) { selected = t.dataset.s; host.querySelectorAll('.bk-time').forEach(function (b) { b.setAttribute('aria-pressed', b === t); }); onPick({ starts_at: t.dataset.s, ends_at: t.dataset.e }); }
+      };
+    }).catch(function () { host.innerHTML = '<p class="bk-msg">' + esc(T.err) + '</p>'; onPick(null); });
+  }
+
+  /* ---------- booking flow ---------- */
+  function bookingFlow(st) {
+    var rules = st.booking || {}, len = rules.len || {};
+    var s = { doctor: 'wael', type: 'clinic_first', slot: null, t0: Date.now() };
+    var q = new URLSearchParams(location.search);
+    if (q.get('doctor') === 'hedya') s.doctor = 'hedya';
+    if (q.get('type') === 'followup') s.type = 'clinic_followup';
+    var doc = function (id) {
+      return '<button type="button" class="bk-opt" data-doc="' + id + '" aria-pressed="' + (s.doctor === id) + '"><strong>' + esc(T[id]) + '</strong><span>' + esc(T[id + '_r']) + '</span><span class="bk-hrs">' + esc(docHours(st.schedule, id)) + '</span></button>';
+    };
+    var typ = function (id, nm, d) {
+      return '<button type="button" class="bk-opt" data-type="' + id + '" aria-pressed="' + (s.type === id) + '"><strong>' + esc(nm) + '</strong><span>' + esc(d) + ' · ' + num(len[id] || (id === 'clinic_first' ? 20 : 15)) + ' ' + esc(T.min) + '</span></button>';
+    };
+    app.innerHTML = '<h1>' + esc(T.h1) + '</h1><p class="bk-lead">' + esc(T.lead) + '</p>' +
+      '<div class="bk-grid"><div class="bk-main">' +
+      '<section class="bk-card"><h2><span class="bk-n">1</span>' + esc(T.s1) + '</h2><div class="bk-docs" id="bkDocs">' + doc('wael') + doc('hedya') + '</div></section>' +
+      '<section class="bk-card"><h2><span class="bk-n">2</span>' + esc(T.s2) + '</h2><div class="bk-types" id="bkTypes">' + typ('clinic_first', T.first, T.first_d) + typ('clinic_followup', T.fu, T.fu_d) + '</div></section>' +
+      '<section class="bk-card"><h2><span class="bk-n">3</span>' + esc(T.s3) + '</h2><div id="bkSlots"></div></section>' +
+      '<section class="bk-card"><h2><span class="bk-n">4</span>' + esc(T.s4) + '</h2><form class="bk-form" id="bkForm" novalidate>' +
+      '<label class="bk-field"><span>' + esc(T.name) + '</span><input name="name" autocomplete="name" maxlength="80" required><em class="bk-err" hidden></em></label>' +
+      '<label class="bk-field"><span>' + esc(T.phone) + '</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" maxlength="16" placeholder="01XXXXXXXXX" required><em class="bk-err" hidden></em></label>' +
+      '<label class="bk-field wide"><span>' + esc(T.email) + '</span><input name="email" type="email" autocomplete="email" dir="ltr" maxlength="254"><em class="bk-err" hidden></em></label>' +
+      '<label class="bk-field wide"><span>' + esc(T.note) + '</span><textarea name="note" maxlength="500"></textarea></label>' +
+      '</form></section></div>' +
+      '<aside class="bk-side"><div class="bk-card"><h2>' + esc(T.sum) + '</h2><dl class="bk-sum" id="bkSum"></dl>' +
+      '<p class="bk-msg" id="bkErr" hidden></p>' +
+      '<button type="button" class="bk-btn" id="bkGo" disabled>' + esc(T.choose) + '</button>' +
+      '<p class="bk-note">' + esc(T.consent) + '</p><p class="bk-small">' + esc(T.privacy) + '</p></div></aside></div>';
+
+    var slotsHost = document.getElementById('bkSlots'), go = document.getElementById('bkGo'), sum = document.getElementById('bkSum'), form = document.getElementById('bkForm'), errBox = document.getElementById('bkErr');
+    function summary() {
+      sum.innerHTML = '<dt>' + esc(T.doc) + '</dt><dd>' + esc(T[s.doctor]) + '</dd>' +
+        '<dt>' + esc(T.visit) + '</dt><dd>' + esc(s.type === 'clinic_first' ? T.first : T.fu) + '</dd>' +
+        '<dt>' + esc(T.when) + '</dt><dd>' + (s.slot ? esc(whenText(s.slot.starts_at)) : '—') + '</dd>' +
+        '<dt>' + esc(T.where) + '</dt><dd>' + esc(T.where_v) + '</dd>' +
+        '<dt>' + esc(T.pay) + '</dt><dd>' + esc(T.pay_v) + '</dd>';
+      go.disabled = !s.slot; go.textContent = s.slot ? T.confirm : T.choose;
+    }
+    function loadSlots() { s.slot = null; summary(); slotPicker(slotsHost, s.doctor, s.type, function (x) { s.slot = x; errBox.hidden = true; summary(); }); }
+    document.getElementById('bkDocs').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-doc]'); if (!b || b.dataset.doc === s.doctor) return;
+      s.doctor = b.dataset.doc; this.querySelectorAll('[data-doc]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); loadSlots();
+    });
+    document.getElementById('bkTypes').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-type]'); if (!b || b.dataset.type === s.type) return;
+      s.type = b.dataset.type; this.querySelectorAll('[data-type]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); loadSlots();
+    });
+    function fieldErr(name, msg) {
+      var f = form.elements[name].closest('.bk-field'), em = f.querySelector('.bk-err');
+      f.classList.toggle('bad', !!msg); em.hidden = !msg; em.textContent = msg || '';
+      if (msg) form.elements[name].setAttribute('aria-invalid', 'true'); else form.elements[name].removeAttribute('aria-invalid');
+      return !msg;
+    }
+    var digits = function (v) { return v.replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); }).replace(/\D/g, '').replace(/^20(?=1\d{9}$)/, '0'); };
+    go.addEventListener('click', function () {
+      var name = form.elements.name.value.trim(), phone = digits(form.elements.phone.value), email = form.elements.email.value.trim(), ok = true;
+      ok = fieldErr('name', name.length >= 2 ? '' : T.bad_name) && ok;
+      ok = fieldErr('phone', /^01[0125]\d{8}$/.test(phone) ? '' : T.bad_phone) && ok;
+      ok = fieldErr('email', !email || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? '' : T.bad_email) && ok;
+      if (!ok) { var bad = form.querySelector('[aria-invalid=true]'); if (bad) bad.focus(); return; }
+      if (Date.now() - s.t0 < 2500) return;
+      go.disabled = true; go.textContent = T.sending; errBox.hidden = true;
+      rpc('booking_create', { p_doctor: s.doctor, p_type: s.type, p_start: s.slot.starts_at, p_name: name, p_phone: phone, p_email: email || null, p_lang: AR ? 'ar' : 'en', p_note: form.elements.note.value.trim() || null })
+        .then(function (b) {
+          if (b.email) sendEmail(b.token, 'confirm');
+          history.replaceState(null, '', '?t=' + b.token);
+          done(b, true);
+        })
+        .catch(function (e) {
+          errBox.hidden = false; errBox.textContent = e.server && /no longer free/.test(e.message) ? T.taken : (e.server ? serverMsg(e.message) : T.err);
+          if (e.server && /no longer free/.test(e.message)) loadSlots(); else summary();
+        });
+    });
+    loadSlots();
+  }
+  function serverMsg(msg) {
+    if (!AR) return msg;
+    if (/valid Egyptian mobile/.test(msg)) return T.bad_phone;
+    if (/most upcoming bookings/.test(msg)) return 'هذا الرقم لديه أقصى عدد مسموح من المواعيد القادمة. اتصل بالعيادة من فضلك.';
+    if (/not open yet/.test(msg)) return T.closed_h;
+    if (/no longer free/.test(msg)) return T.taken;
+    if (/Please call the clinic/.test(msg)) return T.cant;
+    return T.err;
+  }
+
+  /* ---------- confirmation and "my booking" ---------- */
+  function done(b, fresh) {
+    var url = location.href.split('?')[0] + '?t=' + b.token;
+    var st = b.status, live = st === 'confirmed';
+    app.innerHTML = '<div class="bk-done"><div class="bk-tick' + (live ? '' : ' off') + '">' + (live ? tick : info) + '</div>' +
+      '<h1>' + esc(fresh ? T.done_h : T.m_h) + '</h1>' + (fresh ? '<p class="bk-lead">' + esc(T.done_p) + '</p>' : '') +
+      '<div class="bk-card"><dl class="bk-sum">' +
+      '<dt>' + esc(T.doc) + '</dt><dd>' + esc(T[b.doctor_id]) + '</dd>' +
+      '<dt>' + esc(T.visit) + '</dt><dd>' + esc(b.visit_type === 'clinic_first' ? T.first : T.fu) + '</dd>' +
+      '<dt>' + esc(T.when) + '</dt><dd>' + esc(whenText(b.starts_at)) + '</dd>' +
+      '<dt>' + esc(T.where) + '</dt><dd>' + esc(T.where_v) + '</dd>' +
+      '<dt>' + esc(T.name) + '</dt><dd>' + esc(b.patient_name) + '</dd>' +
+      '<dt>&nbsp;</dt><dd><span class="bk-status' + (live ? '' : ' off') + '">' + esc(T['st_' + st] || st) + '</span></dd></dl></div>' +
+      (fresh && b.email ? '<p class="bk-small">' + esc(T.mail_note) + '</p>' : '') +
+      '<div class="bk-card" style="display:flex;flex-direction:column;gap:8px"><span class="bk-small">' + esc(T.link) + '</span><div class="bk-link"><label class="vh" for="bkUrl">' + esc(T.link) + '</label><input id="bkUrl" readonly value="' + esc(url) + '"><button type="button" class="bk-btn ghost" id="bkCopy" style="min-height:44px">' + esc(T.copy) + '</button></div></div>' +
+      '<div class="bk-actions">' + (live ? '<button type="button" class="bk-btn" id="bkCal">' + esc(T.cal) + '</button>' : '') +
+      (b.can_reschedule ? '<button type="button" class="bk-btn ghost" id="bkMove">' + esc(T.move) + '</button>' : '') +
+      (b.can_cancel ? '<button type="button" class="bk-btn danger" id="bkCancel">' + esc(T.cancel) + '</button>' : '') + '</div>' +
+      (live && !b.can_cancel ? '<p class="bk-small">' + esc(T.cant) + '</p>' : (live && !b.can_reschedule && b.rescheduled > 0 ? '<p class="bk-small">' + esc(T.moved_once) + '</p>' : '')) +
+      '<p class="bk-msg" id="bkErr" hidden></p><div id="bkMoveBox" class="bk-card" hidden style="width:100%;text-align:start"></div>' +
+      '<div class="bk-actions"><a class="bk-btn ghost" href="https://wa.me/' + esc(WA) + '" target="_blank" rel="noopener">' + esc(T.wa) + '</a><a class="bk-btn ghost" href="./">' + esc(T.another) + '</a></div></div>';
+    var $ = function (id) { return document.getElementById(id); }, errBox = $('bkErr');
+    $('bkCopy').onclick = function () { var i = $('bkUrl'); i.select(); try { navigator.clipboard.writeText(i.value); } catch (e) { document.execCommand('copy'); } this.textContent = T.copied; };
+    if ($('bkCal')) $('bkCal').onclick = function () { ics(b); };
+    if ($('bkCancel')) $('bkCancel').onclick = function () {
+      if (!confirm(T.cancel_q)) return;
+      this.disabled = true;
+      rpc('booking_cancel', { p_token: b.token }).then(function (nb) { if (nb.email) sendEmail(nb.token, 'cancel'); done(nb, false); errBox = $('bkErr'); errBox.hidden = false; errBox.className = 'bk-note'; errBox.textContent = T.cancelled; })
+        .catch(function (e) { errBox.hidden = false; errBox.textContent = e.server ? serverMsg(e.message) : T.err; });
+    };
+    if ($('bkMove')) $('bkMove').onclick = function () {
+      var box = $('bkMoveBox'); box.hidden = false; this.hidden = true;
+      box.innerHTML = '<h2>' + esc(T.move_h) + '</h2><div id="bkMoveSlots"></div><div class="bk-actions" style="justify-content:flex-start;margin-top:14px"><button type="button" class="bk-btn" id="bkMoveGo" disabled>' + esc(T.choose) + '</button><button type="button" class="bk-btn ghost" id="bkMoveNo">' + esc(T.keep) + '</button></div>';
+      var pick = null, mg = $('bkMoveGo');
+      slotPicker($('bkMoveSlots'), b.doctor_id, b.visit_type, function (x) { pick = x; mg.disabled = !x; mg.textContent = x ? T.move + ' · ' + whenText(x.starts_at) : T.choose; });
+      $('bkMoveNo').onclick = function () { done(b, false); };
+      mg.onclick = function () {
+        mg.disabled = true;
+        rpc('booking_reschedule', { p_token: b.token, p_start: pick.starts_at }).then(function (nb) { if (nb.email) sendEmail(nb.token, 'moved'); done(nb, false); var e2 = $('bkErr'); e2.hidden = false; e2.className = 'bk-note'; e2.textContent = T.moved; })
+          .catch(function (e) { errBox.hidden = false; errBox.textContent = e.server ? serverMsg(e.message) : T.err; mg.disabled = false; });
+      };
+    };
+  }
+
+  /* ---------- start ---------- */
+  if (!base || !cfg.key) { message(T.closed_h, T.closed_p, false); return; }
+  var token = new URLSearchParams(location.search).get('t') || '';
+  var langLink = document.getElementById('bkLangLink');
+  if (token && langLink) langLink.href += '?t=' + encodeURIComponent(token);
+  if (token) {
+    if (!/^[0-9a-f-]{36}$/i.test(token)) { message(T.not_found, T.not_found_p, false); return; }
+    rpc('booking_get', { p_token: token }).then(function (b) { if (!b) message(T.not_found, T.not_found_p, false); else done(b, false); })
+      .catch(function () { message(T.not_found, T.err, false); });
+    return;
+  }
+  settings().then(function (st) {
+    var on = st.booking && st.booking.enabled;
+    if (!on && !/[?&]preview=1/.test(location.search)) { message(T.closed_h, T.closed_p, false); return; }
+    bookingFlow(st);
+  }).catch(function () { message(T.closed_h, T.err, false); });
+})();

@@ -236,3 +236,25 @@ body[data-role=supervisor] #tab-subs td.act{display:none}
 .role-grid td:not(:first-child){color:var(--green-d);font-weight:700}
 @media (max-width:900px){.row3{grid-template-columns:1fr}}
 @media (max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.side,.main{min-width:0}}
+
+/* ---------- Phase 1: bookings ---------- */
+.r-doctor{background:#e0f3ef;color:#0f6b5c}
+body[data-role=doctor] .tabs button:not([data-tab=today]):not([data-tab=bookings]):not([data-tab=account]){display:none}
+body[data-role=doctor] .need-sup, body[data-role=doctor] .need-adm{display:none!important}
+.bk-stack{display:grid;gap:18px}
+.bk-today-meta{display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:end}
+.bk-tbl td{vertical-align:middle}
+.bk-tbl td.n{white-space:nowrap}
+.bk-tbl tr.is-off td{color:var(--muted)}
+.bk-tbl tr.is-off td:nth-child(-n+3){text-decoration:line-through}
+.bk-sub{display:block;font-size:.76rem;margin-top:2px}
+.bk-acts{display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.pill.st-done{background:#dff1d4;color:#2e6b12}.pill.st-no_show{background:#fdeeea;color:#a4351f}
+.bk-filter{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 1.4fr auto;gap:10px;align-items:end;margin-bottom:18px}
+.bk-filter label,.bk-addgrid label{display:flex;flex-direction:column;gap:4px;font-size:.85rem}
+.bk-addgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0}
+.bk-check{display:flex;align-items:center;gap:10px;font-weight:600;margin:10px 0}
+.bk-check input{width:20px;height:20px}
+#tab-bookings .card+.card,#tab-bookings .card+form{margin-top:18px}
+@media (max-width:900px){.bk-filter{grid-template-columns:1fr 1fr}.bk-addgrid{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.bk-filter,.bk-addgrid{grid-template-columns:1fr}}

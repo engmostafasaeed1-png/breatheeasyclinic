@@ -172,6 +172,7 @@
     if (!rows || typeof rows !== 'object') return;
     try { applySite(rows.site); } catch (e) {}
     try { applySchedule(rows.schedule); } catch (e) {}
+    try { var on = !!(rows.booking && rows.booking.enabled); document.querySelectorAll('[data-book-online]').forEach(function (b) { b.hidden = !on; }); } catch (e) {}
     if (fresh) try { applyAnnounce(rows.announce); } catch (e) {}   /* never from the cache: a switched-off notice must not reappear */
   }
   try { applyAll(JSON.parse(localStorage.getItem('be-settings2') || 'null')); } catch (e) {}
