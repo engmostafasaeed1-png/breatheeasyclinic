@@ -12,8 +12,8 @@
     h1: 'احجز موعدًا', lead: 'اختر الطبيب، ثم زيارة في العيادة أو مكالمة فيديو، والموعد المناسب.',
     m_clinic: 'في العيادة', m_clinic_d: 'THE CLINICS، التجمع الخامس', m_video: 'مكالمة فيديو', m_video_d: 'من البيت عبر الموبايل أو الكمبيوتر', no_video: 'مكالمات الفيديو غير متاحة مع هذا الطبيب حاليًا.', vhrs: 'فيديو: ',
     where_video: 'مكالمة فيديو (الرابط في صفحة حجزك)', pay_video: 'لا يوجد دفع عبر الإنترنت حاليًا. ستتواصل معك العيادة بخصوص الرسوم وطريقة الدفع.',
-    join: 'ادخل مكالمة الفيديو', join_soon: 'تفتح المكالمة على موقعنا قبل موعدك بـ ١٥ دقيقة. احفظ هذا الرابط أو أضفه إلى التقويم.', join_tips: 'استخدم Chrome أو Safari، واسمح بالكاميرا والميكروفون، واجلس في مكان هادئ.', join_wait: 'إذا ظهرت رسالة بانتظار المضيف، سيُدخلك الطبيب خلال لحظات.', join_over: 'انتهى وقت هذه المكالمة.',
-    done_p_video: 'سيظهر زر الدخول إلى المكالمة في هذه الصفحة قبل موعدك بـ ١٥ دقيقة. احفظ الرابط بالأسفل.',
+    join: 'ادخل مكالمة الفيديو', join_soon: 'تفتح المكالمة على موقعنا قبل موعدك بـ %m دقيقة. احفظ هذا الرابط أو أضفه إلى التقويم.', join_tips: 'استخدم Chrome أو Safari، واسمح بالكاميرا والميكروفون، واجلس في مكان هادئ.', join_wait: 'إذا ظهرت رسالة بانتظار المضيف، سيُدخلك الطبيب خلال لحظات.', join_over: 'انتهى وقت هذه المكالمة.',
+    done_p_video: 'سيظهر زر الدخول إلى المكالمة في هذه الصفحة قبل موعدك بـ %m دقيقة. احفظ الرابط بالأسفل.',
     s1: 'اختر الطبيب', s2: 'نوع الزيارة', s3: 'اختر اليوم والوقت', s4: 'بياناتك',
     first: 'كشف جديد', first_d: 'زيارة أولى أو مشكلة جديدة', fu: 'متابعة', fu_d: 'لمراجعة نتيجة أو علاج سابق', min: 'دقيقة',
     no_days: 'لا توجد مواعيد متاحة خلال الأيام القادمة. اتصل بنا أو راسلنا على واتساب.',
@@ -40,8 +40,8 @@
     h1: 'Book a visit', lead: 'Choose your doctor, a clinic visit or a video call, and a time that suits you.',
     m_clinic: 'At the clinic', m_clinic_d: 'THE CLINICS, Fifth Settlement', m_video: 'Video call', m_video_d: 'From home, on your phone or computer', no_video: 'Video calls are not available with this doctor yet.', vhrs: 'Video: ',
     where_video: 'Video call (link on your booking page)', pay_video: 'No online payment yet. The clinic will contact you about the fee and how to pay.',
-    join: 'Join the video call', join_soon: 'The call opens on our website 15 minutes before your visit. Keep this link or add it to your calendar.', join_tips: 'Use Chrome or Safari, allow the camera and microphone, and sit somewhere quiet.', join_wait: 'If you see "waiting for the host", the doctor will let you in shortly.', join_over: 'This call has ended.',
-    done_p_video: 'The button to join the call appears on this page 15 minutes before your visit. Keep the link below.',
+    join: 'Join the video call', join_soon: 'The call opens on our website %m minutes before your visit. Keep this link or add it to your calendar.', join_tips: 'Use Chrome or Safari, allow the camera and microphone, and sit somewhere quiet.', join_wait: 'If you see "waiting for the host", the doctor will let you in shortly.', join_over: 'This call has ended.',
+    done_p_video: 'The button to join the call appears on this page %m minutes before your visit. Keep the link below.',
     s1: 'Choose your doctor', s2: 'Type of visit', s3: 'Pick a day and time', s4: 'Your details',
     first: 'New consultation', first_d: 'First visit or a new problem', fu: 'Follow-up', fu_d: 'To review results or treatment', min: 'min',
     no_days: 'No times are free in the coming days. Please call or WhatsApp us.',
@@ -297,7 +297,7 @@
     var url = location.href.split('?')[0] + '?t=' + b.token;
     var st = b.status, live = st === 'confirmed';
     app.innerHTML = '<div class="bk-done"><div class="bk-tick' + (live ? '' : ' off') + '">' + (live ? tick : info) + '</div>' +
-      '<h1>' + esc(st === 'held' ? T.pay_h : (fresh ? T.done_h : T.m_h)) + '</h1>' + (fresh && st !== 'held' ? '<p class="bk-lead">' + esc(b.video ? T.done_p_video : T.done_p) + '</p>' : '') +
+      '<h1>' + esc(st === 'held' ? T.pay_h : (fresh ? T.done_h : T.m_h)) + '</h1>' + (fresh && st !== 'held' ? '<p class="bk-lead">' + esc(b.video ? T.done_p_video.replace('%m', num(b.video_open_min == null ? 15 : b.video_open_min)) : T.done_p) + '</p>' : '') +
       '<div class="bk-card"><dl class="bk-sum">' +
       '<dt>' + esc(T.doc) + '</dt><dd>' + esc(T[b.doctor_id]) + '</dd>' +
       '<dt>' + esc(T.visit) + '</dt><dd>' + esc((b.video ? T.m_video + ' · ' : '') + tName(b.visit_type)) + '</dd>' +
@@ -309,7 +309,7 @@
       (st === 'held' ? '<div class="bk-card bk-pay"><p class="bk-small">' + esc(T.pay_p) + '</p><p class="bk-left">' + esc(T.pay_left) + ' <b id="bkLeft">—</b></p><button type="button" class="bk-btn" id="bkPay">' + esc(T.pay_now) + ' · ' + esc(money(b.amount_cents)) + '</button><p class="bk-msg" id="bkPayMsg" hidden></p></div>' : '') +
       (b.video && live ? '<div class="bk-card bk-join">' + (Date.now() > Date.parse(b.ends_at) + 3600000
           ? '<p class="bk-small"><b>' + esc(T.join_over) + '</b></p>'
-          : '<a class="bk-btn" href="' + esc(callLink(b)) + '">' + esc(T.join) + '</a><p class="bk-small"><b>' + esc(b.video_url ? T.join_wait : T.join_soon) + '</b></p>') +
+          : '<a class="bk-btn" href="' + esc(callLink(b)) + '">' + esc(T.join) + '</a><p class="bk-small"><b>' + esc(b.video_url ? T.join_wait : T.join_soon.replace('%m', num(b.video_open_min == null ? 15 : b.video_open_min))) + '</b></p>') +
         '<p class="bk-small">' + esc(T.join_tips) + '</p></div>' : '') +
       (fresh && b.email && st !== 'held' ? '<p class="bk-small">' + esc(T.mail_note) + '</p>' : '') +
       '<div class="bk-card" style="display:flex;flex-direction:column;gap:8px"><span class="bk-small">' + esc(T.link) + '</span><div class="bk-link"><label class="vh" for="bkUrl">' + esc(T.link) + '</label><input id="bkUrl" readonly value="' + esc(url) + '"><button type="button" class="bk-btn ghost" id="bkCopy" style="min-height:44px">' + esc(T.copy) + '</button></div></div>' +

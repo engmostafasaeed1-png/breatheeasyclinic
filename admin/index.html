@@ -203,6 +203,7 @@
         <div class="week-grid" id="vidList"></div>
         <div class="actions" style="margin-top:0"><button class="btn sm ghost" type="button" id="addVid" data-t="vid_add">Add video time</button></div>
         <label class="vprov"><span data-t="vprov">Video service</span><select id="vidProv"><option value="auto" data-t="vp_auto">Automatic</option><option value="daily">Daily</option><option value="jaas">Jitsi (8x8)</option><option value="jitsi" data-t="vp_free">Free Jitsi, opens in a new window</option></select></label>
+        <label class="vprov"><span data-t="vopen">Patients can join</span><select id="vidOpen"><option value="5" data-t="vo5">5 minutes before</option><option value="10" data-t="vo10">10 minutes before</option><option value="15" data-t="vo15">15 minutes before</option><option value="30" data-t="vo30">30 minutes before</option><option value="45" data-t="vo45">45 minutes before</option><option value="60" data-t="vo60">1 hour before</option></select></label>
         <p class="muted small" data-t="vprov_p">Calls open inside breatheeasyclinic.com with Daily or Jitsi (8x8) once that service's key is set in Supabase. Automatic uses Daily first, then Jitsi (8x8). With no key set, calls open on free Jitsi in a new window.</p>
         <h2 data-t="closed_h">Clinic closed on these dates</h2>
         <p class="muted small" data-t="closed_p">For public holidays, travel or conferences. These days show as closed on the website and are skipped by the “open now” status and the planner.</p>
@@ -321,8 +322,8 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="vendor/supabase.js?v=2.119.2"></script>
 <script src="../config.js?v=admin"></script>
-<script src="admin.js?v=13"></script>
+<script src="admin.js?v=14"></script>
 <script src="bookings.js?v=4"></script>
-<script src="schedule.js?v=4"></script>
+<script src="schedule.js?v=5"></script>
 </body>
 </html>
