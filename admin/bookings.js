@@ -15,7 +15,7 @@
       bk_h: 'Bookings', bk_p: 'All visits booked online or by the team. Patients pay at the clinic.',
       from: 'From', to: 'To', doctor: 'Doctor', all: 'All', status: 'Status', search: 'Search name or phone', show: 'Show',
       time: 'Time', date: 'Date', patient: 'Patient', phone: 'Phone', visit: 'Visit', note: 'Note', actions: '',
-      first: 'New consultation', fu: 'Follow-up', wael: 'Dr. Wael', hedya: 'Dr. Hedya',
+      first: 'New consultation', fu: 'Follow-up', vfirst: 'Video · New consultation', vfu: 'Video · Follow-up', wael: 'Dr. Wael', hedya: 'Dr. Hedya',
       s_confirmed: 'Booked', s_done: 'Done', s_no_show: 'Missed', s_cancelled: 'Cancelled', s_held: 'Pending',
       a_done: 'Done', a_no: 'Missed', a_cancel: 'Cancel', a_undo: 'Undo', cancel_q: 'Cancel this visit for %s? If they gave an email they get a cancellation email; please also call them.',
       none_today: 'No visits booked for today.', none: 'No bookings match.', n_today: '%n visits today', n_week: '%n in the next 7 days',
@@ -35,7 +35,7 @@
       bk_h: 'الحجوزات', bk_p: 'كل المواعيد المحجوزة عبر الموقع أو من الفريق. الدفع في العيادة.',
       from: 'من', to: 'إلى', doctor: 'الطبيب', all: 'الكل', status: 'الحالة', search: 'ابحث بالاسم أو الرقم', show: 'عرض',
       time: 'الوقت', date: 'التاريخ', patient: 'المريض', phone: 'الهاتف', visit: 'الزيارة', note: 'ملاحظة', actions: '',
-      first: 'كشف جديد', fu: 'متابعة', wael: 'د. وائل', hedya: 'د. هدية',
+      first: 'كشف جديد', fu: 'متابعة', vfirst: 'فيديو · كشف جديد', vfu: 'فيديو · متابعة', wael: 'د. وائل', hedya: 'د. هدية',
       s_confirmed: 'محجوز', s_done: 'تمت', s_no_show: 'لم يحضر', s_cancelled: 'ملغى', s_held: 'قيد التأكيد',
       a_done: 'تمت', a_no: 'لم يحضر', a_cancel: 'إلغاء', a_undo: 'تراجع', cancel_q: 'إلغاء موعد %s؟ إذا ترك بريدًا ستصله رسالة بالإلغاء، ويرجى الاتصال به أيضًا.',
       none_today: 'لا توجد مواعيد اليوم.', none: 'لا توجد حجوزات مطابقة.', n_today: '%n زيارة اليوم', n_week: '%n خلال ٧ أيام',
@@ -85,7 +85,7 @@
       '<td class="n"><b>' + esc(fTime(b.starts_at)) + '</b></td>' +
       '<td>' + esc(b.patient_name) + '<small class="muted bk-sub">' + esc(b.source === 'team' ? m('by_team') : m('by_web')) + (b.note ? ' · ' + esc(b.note) : '') + '</small></td>' +
       '<td dir="ltr"><a href="tel:+2' + esc(b.phone) + '">' + esc(b.phone) + '</a></td>' +
-      '<td>' + esc(m(b.doctor_id)) + ' · ' + esc(b.visit_type === 'clinic_first' ? m('first') : m('fu')) + '</td>' +
+      '<td>' + esc(m(b.doctor_id)) + ' · ' + esc(m({ clinic_first: 'first', clinic_followup: 'fu', video_first: 'vfirst', video_followup: 'vfu' }[b.visit_type] || 'fu')) + '</td>' +
       '<td>' + statusPill(b) + '</td><td>' + actions(b) + '</td></tr>';
   }
   function head(withDate) {
@@ -180,7 +180,7 @@
     var url = location.origin + location.pathname.replace(/admin\/?.*$/, '') + (AR() ? 'ar/book/' : 'book/');
     bt.innerHTML = '<header class="ph"><div><h1>' + esc(m('today_h')) + '</h1><p class="muted">' + esc(m('today_p')) + '</p></div><div class="bk-today-meta"><b id="todayDate"></b><span class="muted small" id="todayKpi"></span></div></header><div id="todayBody" class="bk-stack"></div>';
     var docOpts = '<option value="wael">' + esc(m('wael')) + '</option><option value="hedya">' + esc(m('hedya')) + '</option>';
-    var typeOpts = '<option value="clinic_first">' + esc(m('first')) + '</option><option value="clinic_followup">' + esc(m('fu')) + '</option>';
+    var typeOpts = '<option value="clinic_first">' + esc(m('first')) + '</option><option value="clinic_followup">' + esc(m('fu')) + '</option><option value="video_first">' + esc(m('vfirst')) + '</option><option value="video_followup">' + esc(m('vfu')) + '</option>';
     $('#tab-bookings').innerHTML = '<header class="ph"><div><h1>' + esc(m('bk_h')) + '</h1><p class="muted">' + esc(m('bk_p')) + '</p></div><div class="acts"><a class="btn sm ghost" href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(m('link')) + ' ↗</a></div></header>' +
       '<form class="card form bk-filter" id="bkFilter"><label><span>' + esc(m('from')) + '</span><input type="date" name="from"></label><label><span>' + esc(m('to')) + '</span><input type="date" name="to"></label>' +
       '<label><span>' + esc(m('doctor')) + '</span><select name="doctor"><option value="">' + esc(m('all')) + '</option>' + docOpts + '</select></label>' +

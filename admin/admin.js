@@ -97,6 +97,8 @@
   try { lang = localStorage.getItem('be-admin-lang') || ((navigator.language || '').slice(0, 2) === 'ar' ? 'ar' : 'en'); } catch (e) {}
   var qLang = (location.search.match(/[?&]lang=(en|ar)\b/) || [])[1]; if (qLang) lang = qLang;
   Object.assign(M.en, { tab_schedule: 'Schedule' }); Object.assign(M.ar, { tab_schedule: 'الجدول' });
+  Object.assign(M.en, { vid_h: 'Video call hours', vid_p: 'When each doctor takes video calls. Patients can only book these times online. Any part that falls inside the same doctor\'s clinic hours is left out automatically, so clinic and video visits never overlap.', vid_add: 'Add video time', vid_none: 'No video hours yet: video calls cannot be booked online.', vid_bad: 'Check the video time on %s: the end must be after the start.', vid_overlap: 'Saved. Note: part of a video time on %s is inside the clinic hours and will not be offered.' });
+  Object.assign(M.ar, { vid_h: 'مواعيد مكالمات الفيديو', vid_p: 'الأوقات التي يستقبل فيها كل طبيب مكالمات الفيديو. يمكن للمرضى حجز هذه الأوقات فقط عبر الموقع. أي جزء يقع داخل مواعيد عيادة الطبيب نفسه يُستبعد تلقائيًا، فلا تتداخل زيارات العيادة والفيديو.', vid_add: 'إضافة وقت فيديو', vid_none: 'لا توجد مواعيد فيديو بعد: لا يمكن حجز مكالمات فيديو عبر الموقع.', vid_bad: 'راجع وقت الفيديو يوم %s: يجب أن تكون النهاية بعد البداية.', vid_overlap: 'تم الحفظ. ملاحظة: جزء من وقت الفيديو يوم %s داخل مواعيد العيادة ولن يُعرض للحجز.' });
   Object.assign(M.en, { r_doctor: 'Doctor', r_owner: 'Owner', r_admin: 'Admin', r_supervisor: 'Supervisor', r_viewer: 'Viewer', role: 'Role', t_active: 'Active', t_pending: 'Invite sent', t_you: 'you', t_remove: 'Remove', t_removed: 'Removed', t_rm_q: 'Remove %s from the team? They will lose access to the admin console.', t_invited: 'Invite sent to %s as %r. They should open the email from Supabase (check Spam) and choose a password.', t_updated: '%s already had an account: they are now %r and can sign in.', ro_note: 'You have view-only access. Ask an admin if you need to change something.', inv_h: 'Welcome! Choose your password', inv_p: 'You were invited to the Breathe Easy admin console. Use at least 10 characters.' });
   Object.assign(M.ar, { r_doctor: 'طبيب', r_owner: 'مالك', r_admin: 'مسؤول', r_supervisor: 'مشرف', r_viewer: 'مُشاهد', role: 'الدور', t_active: 'نشط', t_pending: 'تم إرسال الدعوة', t_you: 'أنت', t_remove: 'إزالة', t_removed: 'تمت الإزالة', t_rm_q: 'إزالة %s من الفريق؟ سيفقد الوصول إلى لوحة التحكم.', t_invited: 'تم إرسال دعوة إلى %s بدور %r. يجب أن يفتح رسالة Supabase (وراجع Spam) ويختار كلمة مرور.', t_updated: 'لدى %s حساب بالفعل: أصبح الآن %r ويمكنه تسجيل الدخول.', ro_note: 'لديك صلاحية المشاهدة فقط. اطلب من المسؤول إذا احتجت لتغيير شيء.', inv_h: 'أهلًا بك! اختر كلمة المرور', inv_p: 'تمت دعوتك إلى لوحة تحكم عيادة تنفّس بسهولة. استخدم ١٠ أحرف على الأقل.' });
   Object.assign(M.en, { reset_sent: 'Done. If this email belongs to an admin, a reset link is on its way. Open the NEWEST email from Supabase (check Spam) and click the link.', pw_saved: 'Password saved. Welcome back!', reset_bad: 'This reset link has expired or was already used. Ask for a new one.' });
@@ -108,7 +110,7 @@
     $$('[data-t]').forEach(function (el) { var k = el.getAttribute('data-t'); el.textContent = (l === 'ar' ? AR_T[k] : EN_T[k]) || EN_T[k]; });
     $$('[data-lang-toggle]').forEach(function (b) { b.textContent = l === 'ar' ? 'English' : 'العربية'; });
     if (lastStats) renderStats(lastStats);
-    if (sb && !$('#app').hidden) { loadNews(); loadPhotos(); renderSubs(); if (hoursState) renderWeek(); renderClosed(); if (acctUser) renderAccount(); if (ROLE) { applyRole(); renderTeam(); } }
+    if (sb && !$('#app').hidden) { loadNews(); loadPhotos(); renderSubs(); if (hoursState) renderWeek(); renderClosed(); renderVid(); if (acctUser) renderAccount(); if (ROLE) { applyRole(); renderTeam(); } }
   }
   $$('[data-lang-toggle]').forEach(function (b) { b.addEventListener('click', function () { setLang(lang === 'ar' ? 'en' : 'ar'); }); });
 
@@ -234,8 +236,8 @@
     note.hidden = can('supervisor') || ROLE === 'doctor'; note.textContent = m('ro_note');
     var sel = $('#teamRole');
     if (sel) {
-      sel.innerHTML = ['viewer', 'supervisor', 'admin', 'owner'].filter(function (r) { return r !== 'owner' || ROLE === 'owner'; })
-        .map(function (r) { return '<option value="' + r + '"' + (r === 'supervisor' ? ' selected' : '') + '>' + esc(m('r_' + r)) + '</option>'; }).join('');
+      sel.innerHTML = ['viewer', 'doctor:wael', 'doctor:hedya', 'supervisor', 'admin', 'owner'].filter(function (r) { return r !== 'owner' || ROLE === 'owner'; })
+        .map(function (r) { return '<option value="' + r + '"' + (r === 'supervisor' ? ' selected' : '') + '>' + esc(r.indexOf('doctor:') === 0 ? m('r_doctor') + ' · ' + m('doc_' + r.slice(7)) : m('r_' + r)) + '</option>'; }).join('');
     }
     var on = $('.tabs button.on');
     if (on && getComputedStyle(on).display === 'none') $('.tabs button[data-tab=' + (ROLE === 'doctor' ? 'schedule' : 'dash') + ']').click();
@@ -287,7 +289,7 @@
     btn.disabled = true; msg.textContent = m('sending');
     sb.auth.getSession().then(function (s) {
       var tok = s.data && s.data.session && s.data.session.access_token;
-      return fetch(cfg.url.replace(/\/$/, '') + '/functions/v1/team-invite', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cfg.key, Authorization: 'Bearer ' + tok }, body: JSON.stringify({ email: email, role: role }) })
+      return fetch(cfg.url.replace(/\/$/, '') + '/functions/v1/team-invite', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cfg.key, Authorization: 'Bearer ' + tok }, body: JSON.stringify(role.indexOf('doctor:') === 0 ? { email: email, role: 'doctor', doctor: role.slice(7) } : { email: email, role: role }) })
         .then(function (r) { return r.json(); });
     }).then(function (j) {
       btn.disabled = false;
@@ -587,7 +589,7 @@
   });
 
   /* ---------- doctors & hours ---------- */
-  var ORDER = [6, 0, 1, 2, 3, 4, 5], hoursState = null, closedState = [];
+  var ORDER = [6, 0, 1, 2, 3, 4, 5], hoursState = null, closedState = [], vidState = [];
   function todayIso() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date()); }
   function loadHours() {
     sb.from('settings').select('value').eq('key', 'schedule').maybeSingle().then(function (r) {
@@ -595,7 +597,8 @@
       var v = (r.data && r.data.value) || {};
       hoursState = JSON.parse(JSON.stringify(v.days || DEF.schedule || {}));
       closedState = (v.closed || []).slice();
-      renderWeek(); renderClosed();
+      vidState = Array.isArray(v.video) ? v.video.slice() : [];
+      renderWeek(); renderClosed(); renderVid();
     });
   }
   function readWeek() {
@@ -619,6 +622,24 @@
     var row = e.target.closest('.wrow'), on = !!e.target.value;
     row.classList.toggle('off', !on); $$('input', row).forEach(function (i) { i.disabled = !on; });
   });
+  function renderVid() {
+    if (!$('#vidList')) return;
+    var dOpt = function (cur) { return ORDER.map(function (d) { return '<option value="' + d + '"' + (+cur === d ? ' selected' : '') + '>' + esc(m('days')[d]) + '</option>'; }).join(''); };
+    $('#vidList').innerHTML = vidState.length ? vidState.map(function (x, i) {
+      return '<div class="wrow vrow" data-i="' + i + '"><select aria-label="' + esc(m('t_from')) + '">' + dOpt(x.dow) + '</select>' +
+        '<select><option value="hedya"' + (x.id === 'hedya' ? ' selected' : '') + '>' + esc(m('doc_hedya')) + '</option><option value="wael"' + (x.id === 'wael' ? ' selected' : '') + '>' + esc(m('doc_wael')) + '</option></select>' +
+        '<input type="time" step="900" aria-label="' + esc(m('t_from')) + '" value="' + esc(x.from) + '"><input type="time" step="900" aria-label="' + esc(m('t_to')) + '" value="' + esc(x.to) + '">' +
+        '<button class="btn sm danger" type="button" data-vdel="' + i + '">' + esc(m('del')) + '</button></div>';
+    }).join('') : '<p class="empty">' + esc(m('vid_none')) + '</p>';
+  }
+  function readVid() {
+    $$('#vidList .vrow').forEach(function (row) {
+      var sel = $$('select', row), ins = $$('input', row);
+      vidState[+row.dataset.i] = { dow: +sel[0].value, id: sel[1].value, from: ins[0].value, to: ins[1].value };
+    });
+  }
+  $('#addVid').addEventListener('click', function () { readVid(); vidState.push({ dow: 0, id: 'wael', from: '20:00', to: '21:00' }); renderVid(); });
+  $('#vidList').addEventListener('click', function (e) { var b = e.target.closest('button[data-vdel]'); if (!b) return; readVid(); vidState.splice(+b.dataset.vdel, 1); renderVid(); });
   function renderClosed() {
     var t = todayIso(), fmt = new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
     closedState.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
@@ -638,7 +659,9 @@
   });
   $('#hoursForm').addEventListener('submit', function (e) {
     e.preventDefault();
-    var msg = $('#hoursMsg'); readWeek();
+    var msg = $('#hoursMsg'); readWeek(); readVid();
+    for (var j = 0; j < vidState.length; j++) { var vx = vidState[j]; if (!/^\d\d:\d\d$/.test(vx.from) || !/^\d\d:\d\d$/.test(vx.to) || vx.from >= vx.to) { msg.className = 'form-msg err'; msg.textContent = m('vid_bad').replace('%s', m('days')[vx.dow]); return; } }
+    var clash = vidState.filter(function (vx) { var c = hoursState[String(vx.dow)]; return c && c.id === vx.id && vx.from < c.to && vx.to > c.from; })[0];
     for (var k in hoursState) {
       var x = hoursState[k];
       if (x && (!/^\d\d:\d\d$/.test(x.from) || !/^\d\d:\d\d$/.test(x.to) || x.from >= x.to)) { msg.className = 'form-msg err'; msg.textContent = m('bad_time').replace('%s', m('days')[+k]); return; }
@@ -646,9 +669,9 @@
     var days = {}; Object.keys(hoursState).forEach(function (k) { if (hoursState[k]) days[k] = hoursState[k]; });
     var t = todayIso(), closed = closedState.filter(function (c) { return c.date >= t; });
     msg.className = 'form-msg'; msg.textContent = '';
-    sb.from('settings').upsert({ key: 'schedule', value: { days: days, closed: closed }, updated_at: new Date().toISOString() }).then(function (r) {
+    sb.from('settings').upsert({ key: 'schedule', value: { days: days, closed: closed, video: vidState }, updated_at: new Date().toISOString() }).then(function (r) {
       if (r.error) return fail(r.error);
-      closedState = closed; renderClosed(); msg.className = 'form-msg ok'; msg.textContent = m('saved') + ' ✓'; toast(m('saved'));
+      closedState = closed; renderClosed(); msg.className = 'form-msg ok'; msg.textContent = clash ? m('vid_overlap').replace('%s', m('days')[clash.dow]) : m('saved') + ' ✓'; toast(m('saved'));
     });
   });
   $('#hoursReset').addEventListener('click', function () {

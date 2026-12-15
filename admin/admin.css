@@ -327,3 +327,11 @@ body[data-role=doctor] .need-sup, body[data-role=doctor] .need-adm{display:none!
 .sc-cal-link{display:flex;gap:8px}
 .sc-cal-link input{font-size:.8rem;color:var(--muted)}
 #scCalNew{align-self:flex-start;color:var(--danger)}
+.vrow{grid-template-columns:1fr 1.3fr 1fr 1fr auto}
+@media (max-width:760px){.vrow{grid-template-columns:1fr 1fr}}
+.sc-shift.vid{background:repeating-linear-gradient(135deg,rgba(124,58,237,.07) 0 6px,rgba(124,58,237,.02) 6px 12px);border:1px dashed rgba(124,58,237,.45)}
+.sc-shift.vid span{color:#6d28d9}
+.sc-ev.vid{box-shadow:inset 4px 0 0 #7c3aed}
+[dir=rtl] .sc-ev.vid{box-shadow:inset -4px 0 0 #7c3aed}
+.scd-call{margin:12px 0;padding:12px;border:1px solid rgba(124,58,237,.35);border-radius:14px;background:rgba(124,58,237,.05)}
+.scd-call .btn{width:100%;justify-content:center}

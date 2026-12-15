@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="admin.css?v=9">
+<link rel="stylesheet" href="admin.css?v=10">
 </head>
 <body>
 
@@ -198,6 +198,10 @@
       <form class="card form edit-sup" id="hoursForm">
         <h2 data-t="week_h">Weekly schedule</h2>
         <div class="week-grid" id="weekGrid"></div>
+        <h2 data-t="vid_h">Video call hours</h2>
+        <p class="muted small" data-t="vid_p">When each doctor takes video calls. Patients can only book these times online. Any part that falls inside the same doctor's clinic hours is left out automatically, so clinic and video visits never overlap.</p>
+        <div class="week-grid" id="vidList"></div>
+        <div class="actions" style="margin-top:0"><button class="btn sm ghost" type="button" id="addVid" data-t="vid_add">Add video time</button></div>
         <h2 data-t="closed_h">Clinic closed on these dates</h2>
         <p class="muted small" data-t="closed_p">For public holidays, travel or conferences. These days show as closed on the website and are skipped by the “open now” status and the planner.</p>
         <div id="closedList" class="list"></div>
@@ -315,8 +319,8 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="vendor/supabase.js?v=2.119.2"></script>
 <script src="../config.js?v=admin"></script>
-<script src="admin.js?v=11"></script>
-<script src="bookings.js?v=3"></script>
-<script src="schedule.js?v=2"></script>
+<script src="admin.js?v=12"></script>
+<script src="bookings.js?v=4"></script>
+<script src="schedule.js?v=3"></script>
 </body>
 </html>

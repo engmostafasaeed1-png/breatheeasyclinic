@@ -30,6 +30,11 @@
       msg_changed: 'Hello %name, your visit at Breathe Easy Clinic was updated: %type with %doc on %when.',
       msg_cancel: 'Hello %name, your visit at Breathe Easy Clinic with %doc on %when is cancelled. To book another time: https://breatheeasyclinic.com/book/ or call 0150 751 8952.',
       d_wael: 'Dr. Wael Abdel Fattah', d_hedya: 'Dr. Hedya Said Mohammed',
+      video: 'Video', vfirst: 'Video · New consultation', vfu: 'Video · Follow-up', vhours: 'Video hours',
+      start_call: 'Start video call', call_tip: 'Opens the private Jitsi room for this visit. The first time, Jitsi asks you to sign in (Google is fine) so you can open the room; the patient waits until you arrive.',
+      msg_remind_v: 'Hello %name, this is a reminder of your video call with %doc (Breathe Easy Clinic) on %when. 15 minutes before, open your booking page and tap "Join the video call": %link',
+      msg_moved_v: 'Hello %name, your video call with %doc (Breathe Easy Clinic) has moved to %when. Your booking page, where you join the call: %link',
+      msg_changed_v: 'Hello %name, your visit at Breathe Easy Clinic was updated: %type with %doc on %when. Your booking page: %link',
       cal_h: 'Add your visits to your phone calendar', cal_p: 'Add this private link once. New, moved and cancelled visits then appear in your calendar by themselves. Only the patient\'s first name and the visit type are shown; tap a visit there to open the full details here.',
       cal_g: 'Google Calendar', cal_a: 'iPhone / Mac Calendar', cal_copy: 'Copy link', cal_copied: 'Link copied', cal_new: 'Make a new link', cal_new_q: 'Make a new link? The old link stops working and you will need to add the new one to your calendar again.',
       cal_note: 'Google Calendar refreshes every few hours; iPhone about every 15–60 minutes. Keep this link private: anyone with it can see your visit times. On Android, open Google Calendar on a computer once to add it, and it then shows on your phone.', not_found: 'This visit could not be found.'
@@ -53,6 +58,11 @@
       msg_changed: 'أهلًا %name، تم تحديث موعدك في عيادة تنفّس بسهولة: %type مع %doc يوم %when.',
       msg_cancel: 'أهلًا %name، تم إلغاء موعدك في عيادة تنفّس بسهولة مع %doc يوم %when. لحجز موعد آخر: https://breatheeasyclinic.com/ar/book/ أو اتصل على 01507518952.',
       d_wael: 'د. وائل عبد الفتاح', d_hedya: 'د. هدية سعيد محمد',
+      video: 'فيديو', vfirst: 'فيديو · كشف جديد', vfu: 'فيديو · متابعة', vhours: 'مواعيد الفيديو',
+      start_call: 'ابدأ مكالمة الفيديو', call_tip: 'يفتح غرفة Jitsi الخاصة بهذه الزيارة. في أول مرة يطلب Jitsi تسجيل الدخول (حساب Google يكفي) لفتح الغرفة، وينتظر المريض حتى تدخل.',
+      msg_remind_v: 'أهلًا %name، نذكّرك بمكالمة الفيديو مع %doc (عيادة تنفّس بسهولة) يوم %when. قبل الموعد بـ ١٥ دقيقة افتح صفحة حجزك واضغط "ادخل مكالمة الفيديو": %link',
+      msg_moved_v: 'أهلًا %name، تم نقل مكالمة الفيديو مع %doc (عيادة تنفّس بسهولة) إلى %when. صفحة حجزك التي تدخل منها المكالمة: %link',
+      msg_changed_v: 'أهلًا %name، تم تحديث موعدك في عيادة تنفّس بسهولة: %type مع %doc يوم %when. صفحة حجزك: %link',
       cal_h: 'أضف مواعيدك إلى تقويم الهاتف', cal_p: 'أضف هذا الرابط الخاص مرة واحدة، وبعدها تظهر المواعيد الجديدة والمنقولة والملغاة في تقويمك تلقائيًا. يظهر الاسم الأول للمريض ونوع الزيارة فقط، واضغط على الموعد هناك لفتح التفاصيل الكاملة هنا.',
       cal_g: 'تقويم Google', cal_a: 'تقويم iPhone / Mac', cal_copy: 'نسخ الرابط', cal_copied: 'تم نسخ الرابط', cal_new: 'إنشاء رابط جديد', cal_new_q: 'إنشاء رابط جديد؟ سيتوقف الرابط القديم وستحتاج لإضافة الجديد إلى تقويمك مرة أخرى.',
       cal_note: 'يتحدّث تقويم Google كل بضع ساعات، وiPhone كل ١٥–٦٠ دقيقة تقريبًا. حافظ على خصوصية الرابط: من يملكه يرى مواعيدك. على Android أضف الرابط مرة من تقويم Google على الكمبيوتر وسيظهر على هاتفك.', not_found: 'لم يتم العثور على هذا الموعد.'
@@ -77,22 +87,26 @@
   var fTime = function (iso) { return new Date(iso).toLocaleTimeString(LOC(), { timeZone: TZ, hour: 'numeric', minute: '2-digit', hour12: true }); };
   var fWhen = function (iso) { return new Date(iso).toLocaleString(LOC(), { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', hour12: true }); };
   var fHour = function (min) { var d = new Date(Date.UTC(2020, 0, 1, Math.floor(min / 60), min % 60)); return d.toLocaleTimeString(LOC(), { timeZone: 'UTC', hour: 'numeric', hour12: true }); };
-  var typeName = function (t) { return t === 'clinic_first' ? m('first') : m('fu'); };
+  var isV = function (t) { return /^video_/.test(t || ''); };
+  var typeName = function (t) { return isV(t) ? (/followup$/.test(t) ? m('vfu') : m('vfirst')) : (t === 'clinic_first' ? m('first') : m('fu')); };
+  var callUrl = function (b) { return b.video_room ? 'https://meet.jit.si/' + encodeURIComponent(b.video_room) : ''; };
 
-  var myDoc = null, sched = { days: {}, closed: [] }, list = [], cur = dayStr(), mode = window.innerWidth < 760 ? 'day' : 'week', docF = '', showOff = false, built = false, timer = null, openId = null;
+  var myDoc = null, sched = { days: {}, closed: [], video: [] }, list = [], cur = dayStr(), mode = window.innerWidth < 760 ? 'day' : 'week', docF = '', showOff = false, built = false, timer = null, openId = null;
   var mayEdit = function (b) { return A.can('supervisor') || (myDoc && myDoc === b.doctor_id); };
   function startDay() { return mode === 'week' ? addDays(cur, -((dow(cur) + 1) % 7)) : cur; } /* week starts Saturday */
   function nDays() { return mode === 'week' ? 7 : 1; }
   function closedOn(d, doc) { return (sched.closed || []).some(function (c) { return c.date === d && (!c.doctor || c.doctor === doc); }); }
   function shift(d) { var s = (sched.days || {})[String(dow(d))]; return s && s.id ? s : null; }
   function visibleShift(d) { var s = shift(d); return s && (!docF || docF === s.id) ? s : null; }
+  function vidShifts(d) { return (sched.video || []).filter(function (x) { return +x.dow === dow(d) && (!docF || docF === x.id) && !closedOn(d, x.id); }); }
 
   /* ---------- WhatsApp ---------- */
   function waLink(b, kind) {
     var ar = b.lang === 'ar', T = M[ar ? 'ar' : 'en'];
     var when = new Date(b.starts_at).toLocaleString(ar ? 'ar-EG' : 'en-GB', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', hour12: true });
-    var msg = T['msg_' + kind].replace('%name', b.patient_name).replace('%doc', T['d_' + b.doctor_id]).replace('%when', when)
-      .replace('%type', b.visit_type === 'clinic_first' ? T.first : T.fu);
+    var v = isV(b.visit_type), link = 'https://breatheeasyclinic.com/' + (ar ? 'ar/' : '') + 'book/?t=' + b.token;
+    var msg = (v && T['msg_' + kind + '_v'] ? T['msg_' + kind + '_v'] : T['msg_' + kind]).replace('%name', b.patient_name).replace('%doc', T['d_' + b.doctor_id]).replace('%when', when)
+      .replace('%type', v ? (/followup$/.test(b.visit_type) ? T.vfu : T.vfirst) : (b.visit_type === 'clinic_first' ? T.first : T.fu)).replace('%link', link);
     return 'https://wa.me/2' + b.phone + '?text=' + encodeURIComponent(msg);
   }
   function waBtn(b, kind, label) { return '<a class="btn sm wa" target="_blank" rel="noopener" href="' + esc(waLink(b, kind)) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.2A8.5 8.5 0 1 1 20 11.5z"/></svg>' + esc(label) + '</a>'; }
@@ -132,7 +146,7 @@
       if (r[0].error) return A.fail(r[0].error);
       list = r[0].data || [];
       var v = (r[1].data && r[1].data.value) || {};
-      sched = { days: v.days || (window.BE_DEFAULTS || {}).schedule || {}, closed: v.closed || [] };
+      sched = { days: v.days || (window.BE_DEFAULTS || {}).schedule || {}, closed: v.closed || [], video: Array.isArray(v.video) ? v.video : [] };
       render();
       if (openId) { var b = byId(openId); if (b && !$('#scDrawer').hidden && !$('#scdBody').contains(document.activeElement)) drawer(b); }
     });
@@ -143,7 +157,7 @@
     var s = startDay(), n = nDays(), days = [], i, lo = 24 * 60, hi = 0, today = dayStr();
     for (i = 0; i < n; i++) days.push(addDays(s, i));
     var shown = list.filter(function (b) { return showOff || b.status !== 'cancelled'; });
-    days.forEach(function (d) { var sh = visibleShift(d); if (sh) { lo = Math.min(lo, hm(sh.from)); hi = Math.max(hi, hm(sh.to)); } });
+    days.forEach(function (d) { var sh = visibleShift(d); if (sh) { lo = Math.min(lo, hm(sh.from)); hi = Math.max(hi, hm(sh.to)); } vidShifts(d).forEach(function (x) { lo = Math.min(lo, hm(x.from)); hi = Math.max(hi, hm(x.to)); }); });
     shown.forEach(function (b) { lo = Math.min(lo, minsOf(b.starts_at)); hi = Math.max(hi, minsOf(b.ends_at) || 24 * 60); });
     if (hi <= lo) { lo = 15 * 60; hi = 21 * 60; }
     lo = Math.max(0, Math.floor(lo / 60) * 60 - 60); hi = Math.min(24 * 60, Math.ceil(hi / 60) * 60 + 60);
@@ -151,10 +165,11 @@
     for (i = lo; i <= hi; i += 60) { hours += '<div class="sc-hr" style="top:' + ((i - lo) * PPM) + 'px"></div>'; if (i < hi) gutter += '<span style="top:' + ((i - lo) * PPM) + 'px">' + esc(fHour(i)) + '</span>'; }
     var cols = days.map(function (d) {
       var sh = visibleShift(d), cl = sh && closedOn(d, sh.id), inner = hours;
+      vidShifts(d).forEach(function (x) { inner += '<div class="sc-shift vid ' + x.id + '" style="top:' + ((hm(x.from) - lo) * PPM) + 'px;height:' + ((hm(x.to) - hm(x.from)) * PPM) + 'px"><span>' + esc(m('video') + ' · ' + m(x.id)) + '</span></div>'; });
       if (sh) inner += '<div class="sc-shift ' + sh.id + (cl ? ' closed' : '') + '" style="top:' + ((hm(sh.from) - lo) * PPM) + 'px;height:' + ((hm(sh.to) - hm(sh.from)) * PPM) + 'px"><span>' + esc(cl ? m('closed') : m(sh.id)) + '</span></div>';
       shown.filter(function (b) { return dayStr(new Date(b.starts_at)) === d; }).forEach(function (b) {
         var t = minsOf(b.starts_at), len = Math.max(10, (Date.parse(b.ends_at) - Date.parse(b.starts_at)) / 60000);
-        inner += '<button type="button" class="sc-ev ' + b.doctor_id + ' st-' + b.status + (b.id === openId ? ' on' : '') + '" data-id="' + b.id + '" style="top:' + ((t - lo) * PPM) + 'px;height:' + (len * PPM - 2) + 'px" title="' + esc(fTime(b.starts_at) + ' · ' + b.patient_name + ' · ' + typeName(b.visit_type) + ' · ' + m('s_' + b.status)) + '">' +
+        inner += '<button type="button" class="sc-ev ' + b.doctor_id + (isV(b.visit_type) ? ' vid' : '') + ' st-' + b.status + (b.id === openId ? ' on' : '') + '" data-id="' + b.id + '" style="top:' + ((t - lo) * PPM) + 'px;height:' + (len * PPM - 2) + 'px" title="' + esc(fTime(b.starts_at) + ' · ' + b.patient_name + ' · ' + typeName(b.visit_type) + ' · ' + m('s_' + b.status)) + '">' +
           '<b>' + esc(fTime(b.starts_at)) + '</b> ' + esc(b.patient_name) + '<small>' + esc(typeName(b.visit_type)) + (b.status !== 'confirmed' ? ' · ' + esc(m('s_' + b.status)) : '') + '</small></button>';
       });
       if (d === today) { var nm = minsOf(new Date().toISOString()); if (nm >= lo && nm <= hi) inner += '<div class="sc-now" style="top:' + ((nm - lo) * PPM) + 'px"></div>'; }
@@ -183,10 +198,11 @@
       row('by', esc(b.source === 'team' ? m('by_team') : m('by_web'))) + (b.note && !ed ? row('note', esc(b.note)) : '');
     if (!ed) h += '<p class="muted small">' + esc(m('ro')) + '</p>';
     if (ed && live) {
+      if (isV(b.visit_type) && callUrl(b)) h += '<div class="scd-call"><a class="btn" target="_blank" rel="noopener" href="' + esc(callUrl(b)) + '">' + esc(m('start_call')) + '</a><p class="muted small">' + esc(m('call_tip')) + '</p></div>';
       h += '<div class="scd-acts">' + waBtn(b, 'remind', m('wa_remind')) + (past ? '<button class="btn sm" type="button" data-st="done">' + esc(m('done')) + '</button><button class="btn sm ghost" type="button" data-st="no_show">' + esc(m('missed')) + '</button>' : '') + '</div>';
       h += '<form id="scEdit" class="scd-form"><h3>' + esc(m('edit_h')) + '</h3>' +
         '<label><span>' + esc(m('day_l')) + '</span><input type="date" name="day" required value="' + esc(dayStr(new Date(b.starts_at))) + '" min="' + esc(dayStr()) + '"></label>' +
-        '<label><span>' + esc(m('type_l')) + '</span><select name="type"><option value="clinic_first"' + (b.visit_type === 'clinic_first' ? ' selected' : '') + '>' + esc(m('first')) + '</option><option value="clinic_followup"' + (b.visit_type === 'clinic_followup' ? ' selected' : '') + '>' + esc(m('fu')) + '</option></select></label>' +
+        '<label><span>' + esc(m('type_l')) + '</span><select name="type">' + ['clinic_first', 'clinic_followup', 'video_first', 'video_followup'].map(function (t) { return '<option value="' + t + '"' + (b.visit_type === t ? ' selected' : '') + '>' + esc(typeName(t)) + '</option>'; }).join('') + '</select></label>' +
         '<label><span>' + esc(m('time_l')) + '</span><select name="slot" required><option value="">' + esc(m('loading')) + '</option></select></label>' +
         '<label><span>' + esc(m('note')) + '</span><textarea name="note" rows="2" maxlength="500">' + esc(b.note || '') + '</textarea></label>' +
         '<div class="actions"><button class="btn" type="submit">' + esc(m('save')) + '</button><span class="form-msg" id="scMsg" role="status"></span></div></form>' +

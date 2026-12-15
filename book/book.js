@@ -9,7 +9,11 @@
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
   var T = AR ? {
-    h1: 'احجز موعد كشف', lead: 'اختر الطبيب والموعد المناسب. الدفع في العيادة يوم الزيارة.',
+    h1: 'احجز موعدًا', lead: 'اختر الطبيب، ثم زيارة في العيادة أو مكالمة فيديو، والموعد المناسب.',
+    m_clinic: 'في العيادة', m_clinic_d: 'THE CLINICS، التجمع الخامس', m_video: 'مكالمة فيديو', m_video_d: 'من البيت عبر الموبايل أو الكمبيوتر', no_video: 'مكالمات الفيديو غير متاحة مع هذا الطبيب حاليًا.', vhrs: 'فيديو: ',
+    where_video: 'مكالمة فيديو (الرابط في صفحة حجزك)', pay_video: 'لا يوجد دفع عبر الإنترنت حاليًا. ستتواصل معك العيادة بخصوص الرسوم وطريقة الدفع.',
+    join: 'ادخل مكالمة الفيديو', join_soon: 'يظهر زر الدخول هنا قبل موعدك بـ ١٥ دقيقة. افتح هذه الصفحة في وقتها.', join_tips: 'استخدم Chrome أو Safari، واسمح بالكاميرا والميكروفون، واجلس في مكان هادئ. على الموبايل يمكنك أيضًا استخدام تطبيق Jitsi Meet.', join_wait: 'إذا ظهرت رسالة بانتظار المضيف، سيُدخلك الطبيب خلال لحظات.', join_over: 'انتهى وقت هذه المكالمة.',
+    done_p_video: 'سيظهر زر الدخول إلى المكالمة في هذه الصفحة قبل موعدك بـ ١٥ دقيقة. احفظ الرابط بالأسفل.',
     s1: 'اختر الطبيب', s2: 'نوع الزيارة', s3: 'اختر اليوم والوقت', s4: 'بياناتك',
     first: 'كشف جديد', first_d: 'زيارة أولى أو مشكلة جديدة', fu: 'متابعة', fu_d: 'لمراجعة نتيجة أو علاج سابق', min: 'دقيقة',
     no_days: 'لا توجد مواعيد متاحة خلال الأيام القادمة. اتصل بنا أو راسلنا على واتساب.',
@@ -18,7 +22,7 @@
     bad_name: 'اكتب اسمك (حرفان على الأقل).', bad_phone: 'اكتب رقم موبايل مصري صحيحًا، مثل 01012345678.', bad_email: 'البريد الإلكتروني غير صحيح.',
     sum: 'ملخص الحجز', doc: 'الطبيب', visit: 'الزيارة', when: 'الموعد', where: 'المكان', where_v: 'THE CLINICS، عيادة ٣١١، التجمع الخامس',
     pay: 'الدفع', pay_v: 'في العيادة يوم الزيارة', choose: 'اختر موعدًا أولًا', confirm: 'تأكيد الحجز', sending: 'جارٍ الحجز…',
-    consent: 'المواعيد عبر الإنترنت للكشف في العيادة فقط. في الحالات الطارئة (ضيق تنفس شديد أو ألم بالصدر) اتصل بالإسعاف ١٢٣.',
+    consent: 'في الحالات الطارئة (ضيق تنفس شديد أو ألم بالصدر) اتصل بالإسعاف ١٢٣. مكالمات الفيديو ليست للحالات الطارئة.',
     privacy: 'نستخدم بياناتك فقط لإدارة موعدك وتذكيرك به.',
     done_h: 'تم تأكيد حجزك', done_p: 'نراك في العيادة. احفظ الرابط بالأسفل لمراجعة موعدك أو تغييره أو إلغائه.',
     link: 'رابط حجزك الخاص', copy: 'نسخ', copied: 'تم النسخ', cal: 'إضافة إلى التقويم', wa: 'تواصل معنا على واتساب', another: 'حجز موعد آخر',
@@ -33,7 +37,11 @@
     hedya: 'د. هدية سعيد محمد', hedya_r: 'أستاذ مساعد الأمراض الصدرية – جامعة عين شمس',
     days: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'], and: ' و'
   } : {
-    h1: 'Book a clinic visit', lead: 'Choose your doctor and a time that suits you. You pay at the clinic on the day.',
+    h1: 'Book a visit', lead: 'Choose your doctor, a clinic visit or a video call, and a time that suits you.',
+    m_clinic: 'At the clinic', m_clinic_d: 'THE CLINICS, Fifth Settlement', m_video: 'Video call', m_video_d: 'From home, on your phone or computer', no_video: 'Video calls are not available with this doctor yet.', vhrs: 'Video: ',
+    where_video: 'Video call (link on your booking page)', pay_video: 'No online payment yet. The clinic will contact you about the fee and how to pay.',
+    join: 'Join the video call', join_soon: 'The join button appears here 15 minutes before your visit. Open this page at that time.', join_tips: 'Use Chrome or Safari, allow the camera and microphone, and sit somewhere quiet. On a phone you can also use the Jitsi Meet app.', join_wait: 'If you see "waiting for the host", the doctor will let you in shortly.', join_over: 'This call has ended.',
+    done_p_video: 'The button to join the call appears on this page 15 minutes before your visit. Keep the link below.',
     s1: 'Choose your doctor', s2: 'Type of visit', s3: 'Pick a day and time', s4: 'Your details',
     first: 'New consultation', first_d: 'First visit or a new problem', fu: 'Follow-up', fu_d: 'To review results or treatment', min: 'min',
     no_days: 'No times are free in the coming days. Please call or WhatsApp us.',
@@ -42,7 +50,7 @@
     bad_name: 'Please enter your name (at least 2 letters).', bad_phone: 'Please enter a valid Egyptian mobile number, like 01012345678.', bad_email: 'This email address doesn’t look right.',
     sum: 'Your booking', doc: 'Doctor', visit: 'Visit', when: 'When', where: 'Where', where_v: 'THE CLINICS, Clinic 311, Fifth Settlement',
     pay: 'Payment', pay_v: 'At the clinic on the day', choose: 'Pick a time first', confirm: 'Confirm booking', sending: 'Booking…',
-    consent: 'Online booking is for clinic visits only. In an emergency (severe breathlessness or chest pain) call an ambulance on 123.',
+    consent: 'In an emergency (severe breathlessness or chest pain) call an ambulance on 123. Video calls are not for emergencies.',
     privacy: 'We use your details only to manage and remind you of your visit.',
     done_h: 'You’re booked', done_p: 'See you at the clinic. Keep the link below to check, move or cancel your visit.',
     link: 'Your private booking link', copy: 'Copy', copied: 'Copied', cal: 'Add to calendar', wa: 'WhatsApp us', another: 'Book another visit',
@@ -60,6 +68,13 @@
   var LONGDAYS = AR ? T.days : ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   var PHONE = (DEF.phones && DEF.phones[0]) || '01507518952', WA = '2' + (DEF.whatsapp || '01128514549');
   var HOME = AR ? '../' : '../';
+  var isV = function (t) { return /^video_/.test(t || ''); };
+  var tName = function (t) { return /followup$/.test(t || '') ? T.fu : T.first; };
+  function vidHours(sched, id) {
+    var v = (sched && Array.isArray(sched.video)) ? sched.video : [], groups = {};
+    [6, 0, 1, 2, 3, 4, 5].forEach(function (d) { v.forEach(function (x) { if (x.id === id && +x.dow === d) { var k = x.from + '-' + x.to; (groups[k] = groups[k] || []).push(T.days[d]); } }); });
+    return Object.keys(groups).map(function (k) { var p = k.split('-'); return groups[k].join(T.and) + (AR ? ' من ' + hm(p[0]) + ' إلى ' + hm(p[1]) : ' ' + hm(p[0]) + '–' + hm(p[1])); }).join(' · ');
+  }
 
   /* ---------- server ---------- */
   var base = (cfg.url || '').replace(/\/$/, '');
@@ -100,7 +115,7 @@
     var txt = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Breathe Easy Clinic//Booking//EN', 'BEGIN:VEVENT',
       'UID:' + b.token + '@breatheeasyclinic.com', 'DTSTAMP:' + z(new Date().toISOString()), 'DTSTART:' + z(b.starts_at), 'DTEND:' + z(b.ends_at),
       'SUMMARY:' + (AR ? 'موعد عيادة تنفّس بسهولة – ' : 'Breathe Easy Clinic – ') + T[b.doctor_id],
-      'LOCATION:THE CLINICS\\, Clinic 311\\, South 90th Street\\, Fifth Settlement\\, New Cairo',
+      (isV(b.visit_type) ? 'LOCATION:' + (AR ? 'مكالمة فيديو' : 'Video call') : 'LOCATION:THE CLINICS\\, Clinic 311\\, South 90th Street\\, Fifth Settlement\\, New Cairo'),
       'DESCRIPTION:' + location.href.split('?')[0] + '?t=' + b.token,
       'BEGIN:VALARM', 'TRIGGER:-PT2H', 'ACTION:DISPLAY', 'DESCRIPTION:Breathe Easy Clinic', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
     var a = document.createElement('a');
@@ -146,20 +161,31 @@
   /* ---------- booking flow ---------- */
   function bookingFlow(st) {
     var rules = st.booking || {}, len = rules.len || {};
-    var s = { doctor: 'wael', type: 'clinic_first', slot: null, t0: Date.now() };
+    var s = { doctor: 'wael', kind: 'first', mode: 'clinic', type: 'clinic_first', slot: null, t0: Date.now() };
+    var hasVideo = function (id) { return !!vidHours(st.schedule, id); };
+    var setType = function () { s.type = s.mode + '_' + s.kind; };
     var q = new URLSearchParams(location.search);
     if (q.get('doctor') === 'hedya') s.doctor = 'hedya';
-    if (q.get('type') === 'followup') s.type = 'clinic_followup';
+    if (q.get('type') === 'followup') s.kind = 'followup';
+    if (q.get('mode') === 'video' && hasVideo(s.doctor)) s.mode = 'video';
+    setType();
     var doc = function (id) {
-      return '<button type="button" class="bk-opt" data-doc="' + id + '" aria-pressed="' + (s.doctor === id) + '"><strong>' + esc(T[id]) + '</strong><span>' + esc(T[id + '_r']) + '</span><span class="bk-hrs">' + esc(docHours(st.schedule, id)) + '</span></button>';
+      return '<button type="button" class="bk-opt" data-doc="' + id + '" aria-pressed="' + (s.doctor === id) + '"><strong>' + esc(T[id]) + '</strong><span>' + esc(T[id + '_r']) + '</span><span class="bk-hrs">' + esc(docHours(st.schedule, id)) + '</span>' + (hasVideo(id) ? '<span class="bk-hrs">' + esc(T.vhrs + vidHours(st.schedule, id)) + '</span>' : '') + '</button>';
     };
-    var typ = function (id, nm, d) {
-      return '<button type="button" class="bk-opt" data-type="' + id + '" aria-pressed="' + (s.type === id) + '"><strong>' + esc(nm) + '</strong><span>' + esc(d) + ' · ' + num(len[id] || (id === 'clinic_first' ? 20 : 15)) + ' ' + esc(T.min) + '</span></button>';
+    var typ = function (k, nm, d) {
+      var id = s.mode + '_' + k;
+      return '<button type="button" class="bk-opt" data-type="' + k + '" aria-pressed="' + (s.kind === k) + '"><strong>' + esc(nm) + '</strong><span>' + esc(d) + ' · ' + num(len[id] || (k === 'first' ? 20 : 15)) + ' ' + esc(T.min) + '</span></button>';
     };
+    var modes = function () {
+      var v = hasVideo(s.doctor);
+      return '<button type="button" class="bk-opt" data-mode="clinic" aria-pressed="' + (s.mode === 'clinic') + '"><strong>' + esc(T.m_clinic) + '</strong><span>' + esc(T.m_clinic_d) + '</span></button>' +
+        '<button type="button" class="bk-opt" data-mode="video" aria-pressed="' + (s.mode === 'video') + '"' + (v ? '' : ' disabled') + '><strong>' + esc(T.m_video) + '</strong><span>' + esc(v ? T.m_video_d : T.no_video) + '</span></button>';
+    };
+    var types = function () { return typ('first', T.first, T.first_d) + typ('followup', T.fu, T.fu_d); };
     app.innerHTML = '<h1>' + esc(T.h1) + '</h1><p class="bk-lead">' + esc(T.lead) + '</p>' +
       '<div class="bk-grid"><div class="bk-main">' +
       '<section class="bk-card"><h2><span class="bk-n">1</span>' + esc(T.s1) + '</h2><div class="bk-docs" id="bkDocs">' + doc('wael') + doc('hedya') + '</div></section>' +
-      '<section class="bk-card"><h2><span class="bk-n">2</span>' + esc(T.s2) + '</h2><div class="bk-types" id="bkTypes">' + typ('clinic_first', T.first, T.first_d) + typ('clinic_followup', T.fu, T.fu_d) + '</div></section>' +
+      '<section class="bk-card"><h2><span class="bk-n">2</span>' + esc(T.s2) + '</h2><div class="bk-types" id="bkModes" style="margin-bottom:12px">' + modes() + '</div><div class="bk-types" id="bkTypes">' + types() + '</div></section>' +
       '<section class="bk-card"><h2><span class="bk-n">3</span>' + esc(T.s3) + '</h2><div id="bkSlots"></div></section>' +
       '<section class="bk-card"><h2><span class="bk-n">4</span>' + esc(T.s4) + '</h2><form class="bk-form" id="bkForm" novalidate>' +
       '<label class="bk-field"><span>' + esc(T.name) + '</span><input name="name" autocomplete="name" maxlength="80" required><em class="bk-err" hidden></em></label>' +
@@ -177,20 +203,26 @@
     function summary() {
       var pr = price();
       sum.innerHTML = '<dt>' + esc(T.doc) + '</dt><dd>' + esc(T[s.doctor]) + '</dd>' +
-        '<dt>' + esc(T.visit) + '</dt><dd>' + esc(s.type === 'clinic_first' ? T.first : T.fu) + '</dd>' +
+        '<dt>' + esc(T.visit) + '</dt><dd>' + esc(tName(s.type)) + '</dd>' +
         '<dt>' + esc(T.when) + '</dt><dd>' + (s.slot ? esc(whenText(s.slot.starts_at)) : '—') + '</dd>' +
-        '<dt>' + esc(T.where) + '</dt><dd>' + esc(T.where_v) + '</dd>' +
-        '<dt>' + esc(T.pay) + '</dt><dd>' + esc(pr ? money(pr * 100) + ' · ' + T.pay_online : T.pay_v) + '</dd>';
+        '<dt>' + esc(T.where) + '</dt><dd>' + esc(isV(s.type) ? T.where_video : T.where_v) + '</dd>' +
+        '<dt>' + esc(T.pay) + '</dt><dd>' + esc(pr ? money(pr * 100) + ' · ' + T.pay_online : (isV(s.type) ? T.pay_video : T.pay_v)) + '</dd>';
       go.disabled = !s.slot; go.textContent = s.slot ? (pr ? T.pay_go : T.confirm) : T.choose;
     }
     function loadSlots() { s.slot = null; summary(); slotPicker(slotsHost, s.doctor, s.type, function (x) { s.slot = x; errBox.hidden = true; summary(); }); }
     document.getElementById('bkDocs').addEventListener('click', function (e) {
       var b = e.target.closest('[data-doc]'); if (!b || b.dataset.doc === s.doctor) return;
-      s.doctor = b.dataset.doc; this.querySelectorAll('[data-doc]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); loadSlots();
+      s.doctor = b.dataset.doc; this.querySelectorAll('[data-doc]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+      if (s.mode === 'video' && !hasVideo(s.doctor)) s.mode = 'clinic';
+      setType(); document.getElementById('bkModes').innerHTML = modes(); document.getElementById('bkTypes').innerHTML = types(); loadSlots();
     });
     document.getElementById('bkTypes').addEventListener('click', function (e) {
-      var b = e.target.closest('[data-type]'); if (!b || b.dataset.type === s.type) return;
-      s.type = b.dataset.type; this.querySelectorAll('[data-type]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); loadSlots();
+      var b = e.target.closest('[data-type]'); if (!b || b.dataset.type === s.kind) return;
+      s.kind = b.dataset.type; setType(); this.querySelectorAll('[data-type]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); loadSlots();
+    });
+    document.getElementById('bkModes').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-mode]'); if (!b || b.disabled || b.dataset.mode === s.mode) return;
+      s.mode = b.dataset.mode; setType(); this.innerHTML = modes(); document.getElementById('bkTypes').innerHTML = types(); loadSlots();
     });
     function fieldErr(name, msg) {
       var f = form.elements[name].closest('.bk-field'), em = f.querySelector('.bk-err');
@@ -262,16 +294,20 @@
     var url = location.href.split('?')[0] + '?t=' + b.token;
     var st = b.status, live = st === 'confirmed';
     app.innerHTML = '<div class="bk-done"><div class="bk-tick' + (live ? '' : ' off') + '">' + (live ? tick : info) + '</div>' +
-      '<h1>' + esc(st === 'held' ? T.pay_h : (fresh ? T.done_h : T.m_h)) + '</h1>' + (fresh && st !== 'held' ? '<p class="bk-lead">' + esc(T.done_p) + '</p>' : '') +
+      '<h1>' + esc(st === 'held' ? T.pay_h : (fresh ? T.done_h : T.m_h)) + '</h1>' + (fresh && st !== 'held' ? '<p class="bk-lead">' + esc(b.video ? T.done_p_video : T.done_p) + '</p>' : '') +
       '<div class="bk-card"><dl class="bk-sum">' +
       '<dt>' + esc(T.doc) + '</dt><dd>' + esc(T[b.doctor_id]) + '</dd>' +
-      '<dt>' + esc(T.visit) + '</dt><dd>' + esc(b.visit_type === 'clinic_first' ? T.first : T.fu) + '</dd>' +
+      '<dt>' + esc(T.visit) + '</dt><dd>' + esc((b.video ? T.m_video + ' · ' : '') + tName(b.visit_type)) + '</dd>' +
       '<dt>' + esc(T.when) + '</dt><dd>' + esc(whenText(b.starts_at)) + '</dd>' +
-      '<dt>' + esc(T.where) + '</dt><dd>' + esc(T.where_v) + '</dd>' +
+      '<dt>' + esc(T.where) + '</dt><dd>' + esc(b.video ? T.m_video : T.where_v) + '</dd>' +
       '<dt>' + esc(T.name) + '</dt><dd>' + esc(b.patient_name) + '</dd>' +
       (b.amount_cents ? '<dt>' + esc(T.pay) + '</dt><dd>' + esc(money(b.amount_cents)) + (b.paid_at ? ' · ' + esc(T.paid) : '') + '</dd>' : '') +
       '<dt>&nbsp;</dt><dd><span class="bk-status' + (live ? '' : ' off') + '">' + esc(T['st_' + st] || st) + '</span></dd></dl></div>' +
       (st === 'held' ? '<div class="bk-card bk-pay"><p class="bk-small">' + esc(T.pay_p) + '</p><p class="bk-left">' + esc(T.pay_left) + ' <b id="bkLeft">—</b></p><button type="button" class="bk-btn" id="bkPay">' + esc(T.pay_now) + ' · ' + esc(money(b.amount_cents)) + '</button><p class="bk-msg" id="bkPayMsg" hidden></p></div>' : '') +
+      (b.video && live ? '<div class="bk-card bk-join">' + (b.video_url && /^https:\/\/meet\.jit\.si\//.test(b.video_url)
+          ? '<a class="bk-btn" href="' + esc(b.video_url) + '" target="_blank" rel="noopener">' + esc(T.join) + '</a><p class="bk-small">' + esc(T.join_wait) + '</p>'
+          : '<p class="bk-small"><b>' + esc(Date.now() > Date.parse(b.ends_at) + 3600000 ? T.join_over : T.join_soon) + '</b></p>') +
+        '<p class="bk-small">' + esc(T.join_tips) + '</p></div>' : '') +
       (fresh && b.email && st !== 'held' ? '<p class="bk-small">' + esc(T.mail_note) + '</p>' : '') +
       '<div class="bk-card" style="display:flex;flex-direction:column;gap:8px"><span class="bk-small">' + esc(T.link) + '</span><div class="bk-link"><label class="vh" for="bkUrl">' + esc(T.link) + '</label><input id="bkUrl" readonly value="' + esc(url) + '"><button type="button" class="bk-btn ghost" id="bkCopy" style="min-height:44px">' + esc(T.copy) + '</button></div></div>' +
       '<div class="bk-actions">' + (live ? '<button type="button" class="bk-btn" id="bkCal">' + esc(T.cal) + '</button>' : '') +
@@ -283,6 +319,10 @@
     var $ = function (id) { return document.getElementById(id); }, errBox = $('bkErr');
     $('bkCopy').onclick = function () { var i = $('bkUrl'); i.select(); try { navigator.clipboard.writeText(i.value); } catch (e) { document.execCommand('copy'); } this.textContent = T.copied; };
     if ($('bkCal')) $('bkCal').onclick = function () { ics(b); };
+    if (b.video && live && !b.video_url && b.video_opens_at) {  /* show the join button by itself when the time comes */
+      var wait = Date.parse(b.video_opens_at) - Date.now() + 2000;
+      if (wait > 0 && wait < 12 * 3600000) setTimeout(function () { if (document.getElementById('bkUrl')) rpc('booking_get', { p_token: b.token }).then(function (nb) { if (nb) done(nb, false); }); }, wait);
+    }
     if (st === 'held') {
       var left = $('bkLeft'), tmr = setInterval(function () {
         var ms = Date.parse(b.hold_until) - Date.now();
