@@ -29,7 +29,10 @@
       msg_moved: 'Hello %name, your visit at Breathe Easy Clinic with %doc has moved to %when. Your previous time is cancelled. If the new time doesn\'t suit you, please reply to this message.',
       msg_changed: 'Hello %name, your visit at Breathe Easy Clinic was updated: %type with %doc on %when.',
       msg_cancel: 'Hello %name, your visit at Breathe Easy Clinic with %doc on %when is cancelled. To book another time: https://breatheeasyclinic.com/book/ or call 0150 751 8952.',
-      d_wael: 'Dr. Wael Abdel Fattah', d_hedya: 'Dr. Hedya Said Mohammed'
+      d_wael: 'Dr. Wael Abdel Fattah', d_hedya: 'Dr. Hedya Said Mohammed',
+      cal_h: 'Add your visits to your phone calendar', cal_p: 'Add this private link once. New, moved and cancelled visits then appear in your calendar by themselves. Only the patient\'s first name and the visit type are shown; tap a visit there to open the full details here.',
+      cal_g: 'Google Calendar', cal_a: 'iPhone / Mac Calendar', cal_copy: 'Copy link', cal_copied: 'Link copied', cal_new: 'Make a new link', cal_new_q: 'Make a new link? The old link stops working and you will need to add the new one to your calendar again.',
+      cal_note: 'Google Calendar refreshes every few hours; iPhone about every 15–60 minutes. Keep this link private: anyone with it can see your visit times. On Android, open Google Calendar on a computer once to add it, and it then shows on your phone.', not_found: 'This visit could not be found.'
     },
     ar: {
       h: 'الجدول', p: 'مواعيدك أسبوعيًا. اضغط على أي موعد لنقله أو تغييره أو إلغائه. يصل المريض بريد إلكتروني تلقائيًا، ويمكنك أيضًا إرسال رسالة واتساب.',
@@ -49,7 +52,10 @@
       msg_moved: 'أهلًا %name، تم نقل موعدك في عيادة تنفّس بسهولة مع %doc إلى %when، وأُلغي الموعد السابق. إذا لم يناسبك الموعد الجديد يرجى الرد على هذه الرسالة.',
       msg_changed: 'أهلًا %name، تم تحديث موعدك في عيادة تنفّس بسهولة: %type مع %doc يوم %when.',
       msg_cancel: 'أهلًا %name، تم إلغاء موعدك في عيادة تنفّس بسهولة مع %doc يوم %when. لحجز موعد آخر: https://breatheeasyclinic.com/ar/book/ أو اتصل على 01507518952.',
-      d_wael: 'د. وائل عبد الفتاح', d_hedya: 'د. هدية سعيد محمد'
+      d_wael: 'د. وائل عبد الفتاح', d_hedya: 'د. هدية سعيد محمد',
+      cal_h: 'أضف مواعيدك إلى تقويم الهاتف', cal_p: 'أضف هذا الرابط الخاص مرة واحدة، وبعدها تظهر المواعيد الجديدة والمنقولة والملغاة في تقويمك تلقائيًا. يظهر الاسم الأول للمريض ونوع الزيارة فقط، واضغط على الموعد هناك لفتح التفاصيل الكاملة هنا.',
+      cal_g: 'تقويم Google', cal_a: 'تقويم iPhone / Mac', cal_copy: 'نسخ الرابط', cal_copied: 'تم نسخ الرابط', cal_new: 'إنشاء رابط جديد', cal_new_q: 'إنشاء رابط جديد؟ سيتوقف الرابط القديم وستحتاج لإضافة الجديد إلى تقويمك مرة أخرى.',
+      cal_note: 'يتحدّث تقويم Google كل بضع ساعات، وiPhone كل ١٥–٦٠ دقيقة تقريبًا. حافظ على خصوصية الرابط: من يملكه يرى مواعيدك. على Android أضف الرابط مرة من تقويم Google على الكمبيوتر وسيظهر على هاتفك.', not_found: 'لم يتم العثور على هذا الموعد.'
     }
   };
   var m = function (k) { return M[AR() ? 'ar' : 'en'][k] || M.en[k] || k; };
@@ -105,10 +111,12 @@
           '<div class="seg"><button type="button" data-mode="week">' + esc(m('week')) + '</button><button type="button" data-mode="day">' + esc(m('day')) + '</button></div></div>' +
       '</div><div class="sc-legend"><span class="lg wael">' + esc(m('wael')) + '</span><span class="lg hedya">' + esc(m('hedya')) + '</span><span class="lg st-done">' + esc(m('s_done')) + '</span><span class="lg st-no_show">' + esc(m('s_no_show')) + '</span><span class="lg st-held">' + esc(m('s_held')) + '</span></div>' +
       '<div class="sc-wrap" id="scWrap"></div></div>' +
+      '<details class="card sc-cal" id="scCal"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg>' + esc(m('cal_h')) + '</summary><div id="scCalBody"><p class="muted">' + esc(m('loading')) + '</p></div></details>' +
       '<div class="sc-drawer" id="scDrawer" hidden><div class="sc-back" data-close></div><aside class="sc-panel" role="dialog" aria-modal="true" aria-labelledby="scdH"><button class="sc-x" type="button" data-close aria-label="' + esc(m('close')) + '">×</button><div id="scdBody"></div></aside></div>';
     $('#scDoc').value = docF;
     $('#scDoc').addEventListener('change', function () { docF = this.value; load(); });
     $('#scOff').addEventListener('change', function () { showOff = this.checked; render(); });
+    $('#scCal').addEventListener('toggle', function () { if (this.open) calCard(false); });
     if (!p.dataset.wired) {
       p.dataset.wired = '1';
       p.addEventListener('click', onClick);
@@ -155,7 +163,7 @@
     }).join('');
     $('#scWrap').innerHTML = '<div class="sc-grid" style="--n:' + n + '"><div class="sc-gut"><div class="sc-dh"></div><div class="sc-body" style="height:' + H + 'px">' + gutter + '</div></div>' + cols + '</div>';
     var live = list.filter(function (b) { return b.status === 'confirmed' || b.status === 'done' || b.status === 'held'; }).length;
-    $('#scCount').textContent = m(mode === 'week' ? 'n_week' : 'n_day').replace('%n', live.toLocaleString(LOC()));
+    $('#scCount').textContent = (live === 1 && !AR() ? m(mode === 'week' ? 'n_week' : 'n_day').replace('visits', 'visit') : m(mode === 'week' ? 'n_week' : 'n_day')).replace('%n', live.toLocaleString(LOC()));
     var a = new Date(s + 'T12:00:00Z'), z = new Date(addDays(s, n - 1) + 'T12:00:00Z'), o = { timeZone: 'UTC', day: 'numeric', month: 'long' };
     $('#scTitle').textContent = n === 1 ? a.toLocaleDateString(LOC(), { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : a.toLocaleDateString(LOC(), o) + ' – ' + z.toLocaleDateString(LOC(), o);
     Array.prototype.forEach.call(document.querySelectorAll('#tab-schedule [data-mode]'), function (x) { x.classList.toggle('on', x.dataset.mode === mode); });
@@ -260,17 +268,50 @@
     var st = t.closest('button[data-st]'); if (st && openId) { var bb = byId(openId); if (bb) setStatus(bb, st.dataset.st); }
   }
 
+  /* ---------- phone calendar link ---------- */
+  function calCard(fresh) {
+    var box = $('#scCalBody'); if (!box) return;
+    sb.rpc('my_calendar_token', { p_new: !!fresh }).then(function (r) {
+      if (r.error || !r.data) { box.innerHTML = '<p class="form-msg err">' + esc((r.error && r.error.message) || 'error') + '</p>'; return; }
+      var https = A.url + '/functions/v1/calendar?t=' + r.data, webcal = https.replace(/^https:/, 'webcal:');
+      box.innerHTML = '<p class="muted">' + esc(m('cal_p')) + '</p>' +
+        '<div class="sc-cal-acts"><a class="btn sm" target="_blank" rel="noopener" href="' + esc('https://calendar.google.com/calendar/r?cid=' + encodeURIComponent(webcal)) + '">' + esc(m('cal_g')) + '</a>' +
+        '<a class="btn sm ghost" href="' + esc(webcal) + '">' + esc(m('cal_a')) + '</a></div>' +
+        '<div class="sc-cal-link"><input type="text" readonly dir="ltr" value="' + esc(https) + '" aria-label="' + esc(m('cal_h')) + '"><button class="btn sm ghost" type="button" id="scCalCopy">' + esc(m('cal_copy')) + '</button></div>' +
+        '<p class="muted small">' + esc(m('cal_note')) + '</p><button class="link small" type="button" id="scCalNew">' + esc(m('cal_new')) + '</button>';
+      $('#scCalCopy').addEventListener('click', function () {
+        var inp = box.querySelector('input'); inp.select();
+        (navigator.clipboard ? navigator.clipboard.writeText(https) : Promise.reject()).catch(function () { document.execCommand('copy'); }).then(function () { A.toast(m('cal_copied')); });
+      });
+      $('#scCalNew').addEventListener('click', function () { if (confirm(m('cal_new_q'))) calCard(true); });
+    });
+  }
+
+  /* ---------- open one visit from a calendar link: /admin/#visit=123 ---------- */
+  var wantVisit = (/[#&]visit=(\d+)/.exec(location.hash) || [])[1] || null;
+  function openWanted() {
+    if (!wantVisit) return;
+    var id = +wantVisit; wantVisit = null;
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    sb.from('bookings').select('*').eq('id', id).maybeSingle().then(function (r) {
+      if (!r.data) return A.toast(m('not_found'), true);
+      cur = dayStr(new Date(r.data.starts_at)); if (docF && docF !== r.data.doctor_id) { docF = ''; var s = $('#scDoc'); if (s) s.value = ''; }
+      if (r.data.status === 'cancelled') { showOff = true; var o = $('#scOff'); if (o) o.checked = true; }
+      load().then(function () { var b = byId(id); if (b) drawer(b); });
+    });
+  }
+
   /* ---------- wiring ---------- */
   function activate() {
     if (!built) { build(); built = true; }
-    sb.rpc('my_doctor').then(function (r) { myDoc = (r && r.data) || null; load(); });
+    sb.rpc('my_doctor').then(function (r) { myDoc = (r && r.data) || null; if (wantVisit) openWanted(); else load(); });
     clearInterval(timer);
     timer = setInterval(function () { if (!$('#tab-schedule').hidden && document.visibilityState === 'visible') load(); }, 60000);
   }
   var btn = $('.tabs button[data-tab=schedule]');
   if (btn) btn.addEventListener('click', activate);
   document.addEventListener('be:role', function () {
-    if (A.role() === 'doctor' && btn) btn.click();
+    if ((A.role() === 'doctor' || wantVisit) && btn) btn.click();
     else if (btn && btn.classList.contains('on')) activate();
   });
   var langNow = document.documentElement.lang;
