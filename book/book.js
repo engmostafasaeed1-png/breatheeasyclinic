@@ -9,6 +9,10 @@
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
   var T = AR ? {
+    f_h: 'أرسل الأشعة والتحاليل', f_p: 'أرسل صورًا أو ملفات PDF لأشعة الصدر أو الأشعة المقطعية أو التحاليل أو التقارير القديمة، ليراها الطبيب قبل الزيارة أو بعدها. لا يفتحها إلا فريق العيادة.',
+    f_ai: 'قد تستخدم العيادة أداة ذكاء اصطناعي آمنة لمساعدة الطبيب في قراءة هذه الملفات. القرار دائمًا للطبيب.',
+    f_kind: 'نوع الملف', f_xray: 'أشعة (عادية أو مقطعية)', f_lab: 'تحليل', f_report: 'تقرير طبي', f_other: 'أخرى',
+    f_add: 'اختر الملفات', f_up: 'جارٍ الإرسال…', f_ok: 'تم الإرسال إلى العيادة.', f_err: 'تعذر إرسال هذا الملف.', f_list: 'الملفات التي أرسلتها', f_del: 'حذف', f_del_q: 'حذف هذا الملف؟', f_none: 'لم ترسل أي ملفات بعد.',
     h1: 'احجز موعدًا', lead: 'اختر الطبيب، ثم زيارة في العيادة أو مكالمة فيديو، والموعد المناسب.',
     m_clinic: 'في العيادة', m_clinic_d: 'THE CLINICS، التجمع الخامس', m_video: 'مكالمة فيديو', m_video_d: 'من البيت عبر الموبايل أو الكمبيوتر', no_video: 'مكالمات الفيديو غير متاحة مع هذا الطبيب حاليًا.', vhrs: 'فيديو: ',
     where_video: 'مكالمة فيديو (الرابط في صفحة حجزك)', pay_video: 'لا يوجد دفع عبر الإنترنت حاليًا. ستتواصل معك العيادة بخصوص الرسوم وطريقة الدفع.',
@@ -37,6 +41,10 @@
     hedya: 'د. هدية سعيد محمد', hedya_r: 'أستاذ مساعد الأمراض الصدرية – جامعة عين شمس',
     days: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'], and: ' و'
   } : {
+    f_h: 'Send your X-rays and test results', f_p: 'Send photos or PDFs of your chest X-ray, CT scan, lab tests or old reports, so the doctor can see them before or after your visit. Only the clinic team can open them.',
+    f_ai: 'The clinic may use a secure AI tool to help the doctor read these files. The doctor makes every decision.',
+    f_kind: 'Type of file', f_xray: 'X-ray or CT scan', f_lab: 'Lab test', f_report: 'Medical report', f_other: 'Other',
+    f_add: 'Choose files', f_up: 'Sending…', f_ok: 'Sent to the clinic.', f_err: 'This file could not be sent.', f_list: 'Files you sent', f_del: 'Remove', f_del_q: 'Remove this file?', f_none: 'You have not sent any files yet.',
     h1: 'Book a visit', lead: 'Choose your doctor, a clinic visit or a video call, and a time that suits you.',
     m_clinic: 'At the clinic', m_clinic_d: 'THE CLINICS, Fifth Settlement', m_video: 'Video call', m_video_d: 'From home, on your phone or computer', no_video: 'Video calls are not available with this doctor yet.', vhrs: 'Video: ',
     where_video: 'Video call (link on your booking page)', pay_video: 'No online payment yet. The clinic will contact you about the fee and how to pay.',
@@ -292,6 +300,65 @@
     }, 3000);
   }
 
+  /* ---------- visit files (X-rays, tests): kept private, opened only by the clinic team ---------- */
+  function vai(body) {
+    return fetch(base + '/functions/v1/visit-ai', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cfg.key }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || T.f_err); return j; }); });
+  }
+  function shrink(file) {  /* photos become a clear JPEG (max 2400 px), much smaller to send */
+    if (!/^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type)) return Promise.resolve(file);
+    return new Promise(function (res) {
+      var img = new Image(), u = URL.createObjectURL(file);
+      img.onload = function () {
+        var k = Math.min(1, 2400 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+        var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+        c.toBlob(function (bl) { res(bl && (bl.size < file.size || !/jpe?g/i.test(file.type)) ? new File([bl], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' }) : file); }, 'image/jpeg', 0.9);
+      };
+      img.onerror = function () { URL.revokeObjectURL(u); res(file); };
+      img.src = u;
+    });
+  }
+  function sendFile(token, file, kind) {
+    return shrink(file).then(function (f) {
+      return vai({ action: 'upload_url', token: token, name: f.name, mime: f.type || 'application/octet-stream', size: f.size, kind: kind }).then(function (u) {
+        return fetch(u.url, { method: 'PUT', headers: { 'Content-Type': u.mime, apikey: cfg.key }, body: f }).then(function (r) {
+          if (!r.ok) throw new Error(T.f_err);
+          return vai({ action: 'uploaded', token: token, path: u.path, name: u.name, mime: u.mime, kind: u.kind });
+        });
+      });
+    });
+  }
+  function filesCard(b) {
+    var box = document.getElementById('bkFiles'); if (!box) return;
+    box.innerHTML = '<h2>' + esc(T.f_h) + '</h2><p class="bk-small" style="margin-bottom:12px">' + esc(T.f_p) + '</p>' +
+      '<div class="bk-fup"><label><span class="bk-small">' + esc(T.f_kind) + '</span><select id="bkFKind">' + ['xray', 'lab', 'report', 'other'].map(function (k) { return '<option value="' + k + '">' + esc(T['f_' + k]) + '</option>'; }).join('') + '</select></label>' +
+      '<label class="bk-btn ghost bk-fpick">' + esc(T.f_add) + '<input type="file" id="bkFIn" multiple accept="image/*,application/pdf" hidden></label></div>' +
+      '<p class="bk-msg" id="bkFMsg" hidden></p><div id="bkFList"></div><p class="bk-small" style="margin-top:10px">' + esc(T.f_ai) + '</p>';
+    var msg = document.getElementById('bkFMsg'), listBox = document.getElementById('bkFList');
+    function say(t, ok) { msg.hidden = !t; msg.className = ok ? 'bk-note' : 'bk-msg'; msg.textContent = t || ''; }
+    function list() {
+      vai({ action: 'my_files', token: b.token }).then(function (j) {
+        var fs = j.files || [];
+        listBox.innerHTML = '<p class="bk-small" style="margin:12px 0 6px"><b>' + esc(T.f_list) + '</b></p>' + (fs.length ? '<ul class="bk-flist">' + fs.map(function (f) {
+          return '<li><span>' + esc(T['f_' + f.kind] || T.f_other) + ' · ' + esc(f.name) + '</span><button type="button" class="bk-flink" data-del="' + f.id + '">' + esc(T.f_del) + '</button></li>';
+        }).join('') + '</ul>' : '<p class="bk-small">' + esc(T.f_none) + '</p>');
+      }).catch(function () {});
+    }
+    listBox.onclick = function (e) {
+      var d = e.target.closest('[data-del]'); if (!d || !confirm(T.f_del_q)) return;
+      d.disabled = true; vai({ action: 'delete', token: b.token, file: +d.dataset.del }).then(list, function (er) { say(er.message); d.disabled = false; });
+    };
+    document.getElementById('bkFIn').onchange = function () {
+      var files = Array.prototype.slice.call(this.files || []), kind = document.getElementById('bkFKind').value, inp = this, bad = [];
+      if (!files.length) return;
+      say(T.f_up, true);
+      files.reduce(function (p, f) { return p.then(function () { return sendFile(b.token, f, kind).catch(function (er) { bad.push(f.name + ': ' + er.message); }); }); }, Promise.resolve())
+        .then(function () { inp.value = ''; say(bad.length ? bad.join(' · ') : T.f_ok, !bad.length); list(); });
+    };
+    list();
+  }
+
   /* ---------- confirmation and "my booking" ---------- */
   function done(b, fresh) {
     var url = location.href.split('?')[0] + '?t=' + b.token;
@@ -312,6 +379,7 @@
           : '<a class="bk-btn" href="' + esc(callLink(b)) + '">' + esc(T.join) + '</a><p class="bk-small"><b>' + esc(b.video_url ? T.join_wait : T.join_soon.replace('%m', num(b.video_open_min == null ? 15 : b.video_open_min))) + '</b></p>') +
         '<p class="bk-small">' + esc(T.join_tips) + '</p></div>' : '') +
       (fresh && b.email && st !== 'held' ? '<p class="bk-small">' + esc(T.mail_note) + '</p>' : '') +
+      ((live || st === 'done') && Date.now() < Date.parse(b.ends_at) + 14 * 864e5 ? '<div class="bk-card" id="bkFiles"></div>' : '') +
       '<div class="bk-card" style="display:flex;flex-direction:column;gap:8px"><span class="bk-small">' + esc(T.link) + '</span><div class="bk-link"><label class="vh" for="bkUrl">' + esc(T.link) + '</label><input id="bkUrl" readonly value="' + esc(url) + '"><button type="button" class="bk-btn ghost" id="bkCopy" style="min-height:44px">' + esc(T.copy) + '</button></div></div>' +
       '<div class="bk-actions">' + (live ? '<button type="button" class="bk-btn" id="bkCal">' + esc(T.cal) + '</button>' : '') +
       (b.can_reschedule ? '<button type="button" class="bk-btn ghost" id="bkMove">' + esc(T.move) + '</button>' : '') +
@@ -322,6 +390,7 @@
     var $ = function (id) { return document.getElementById(id); }, errBox = $('bkErr');
     $('bkCopy').onclick = function () { var i = $('bkUrl'); i.select(); try { navigator.clipboard.writeText(i.value); } catch (e) { document.execCommand('copy'); } this.textContent = T.copied; };
     if ($('bkCal')) $('bkCal').onclick = function () { ics(b); };
+    filesCard(b);
     if (b.video && live && !b.video_url && b.video_opens_at) {  /* show the join button by itself when the time comes */
       var wait = Date.parse(b.video_opens_at) - Date.now() + 2000;
       if (wait > 0 && wait < 12 * 3600000) setTimeout(function () { if (document.getElementById('bkUrl')) rpc('booking_get', { p_token: b.token }).then(function (nb) { if (nb) done(nb, false); }); }, wait);

@@ -338,3 +338,26 @@ body[data-role=doctor] .need-sup, body[data-role=doctor] .need-adm{display:none!
 
 .vprov{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
 .vprov select{min-height:40px;border-radius:10px;padding:6px 10px;font:inherit}
+
+/* visit files + AI report (schedule drawer) */
+.scd-ai{margin:14px 0;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.scd-ai h3{margin:0;font-size:1rem}
+.scd-ai p{margin:0}
+.scd-files{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:.88rem}
+.scd-files li{overflow-wrap:anywhere}
+.scd-files .pill{font-size:.72rem}
+.linkbtn{background:none;border:0;padding:2px 4px;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit;font-size:.8rem}
+.scd-up{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.scd-up select,.scd-make select,.scd-make textarea{font:inherit;font-size:.88rem;border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:#fff}
+.scd-make{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px;background:rgba(13,148,136,.06);border:1px solid rgba(13,148,136,.25)}
+.scd-make label{display:flex;flex-direction:column;gap:4px}
+.scd-rep{border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.scd-md{font-size:.9rem;line-height:1.55;max-height:60vh;overflow:auto}
+.scd-md h4{margin:12px 0 4px;font-size:.92rem;color:var(--teal,#0b5d57)}
+.scd-md ul{margin:4px 0;padding-inline-start:20px}.scd-md p{margin:4px 0}
+.scd-ai-warn{font-size:.8rem;background:#fff6e0;border:1px solid #f0d58a;border-radius:10px;padding:6px 10px}
+.scd-ai-note{font-size:.85rem;background:#fdecec;border:1px solid #f3b9b9;border-radius:10px;padding:8px 10px}
+.scd-busy{display:flex;align-items:center;gap:8px;font-size:.88rem}
+.scd-busy .spin{width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--teal,#0d9488);border-radius:50%;animation:scdspin .9s linear infinite}
+@keyframes scdspin{to{transform:rotate(360deg)}}
+.scd-tr pre{white-space:pre-wrap;font-size:.8rem;max-height:40vh;overflow:auto;background:var(--cream,#f7f5ef);padding:8px;border-radius:8px}

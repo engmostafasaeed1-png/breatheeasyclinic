@@ -3,7 +3,8 @@
    - Whiteboard: one board shared by everyone in the call (pen, highlighter, eraser,
      colours, undo, clear, add an image such as an X-ray, save as a picture).
    - Record (doctor only): the patient must agree first; the video (call + board)
-     is saved to the doctor's computer. Nothing is uploaded anywhere.
+     is saved to the doctor's computer. A small sound-only copy is kept so the doctor can
+     ask for an AI report afterwards (uploaded only if the doctor presses "Make the report").
    Everything travels over Daily's own data channel (sendAppMessage). */
 (function () {
   'use strict';
@@ -21,7 +22,9 @@
       rec_fail: 'لم يبدأ التسجيل. اختر علامة التبويب هذه في النافذة وحاول مرة أخرى.',
       rec_noaudio: 'صوت المكالمة لا يُسجَّل (صوتك فقط). أوقف التسجيل وابدأه مرة أخرى مع تفعيل «مشاركة صوت علامة التبويب».',
       rec_saved: 'تم حفظ التسجيل في مجلد التنزيلات على جهازك.', rec_on: 'يتم تسجيل هذه الزيارة.',
-      rec_ask: 'يرغب %d في تسجيل هذه الزيارة (الصوت والصورة والسبورة) لملفك الطبي. يحتفظ الطبيب بالتسجيل بشكل خاص ولا يُنشر.',
+      rec_ask: 'يرغب %d في تسجيل هذه الزيارة (الصوت والصورة والسبورة) لملفك الطبي. يحتفظ الطبيب بالتسجيل بشكل خاص ولا يُنشر. قد تحوّل أداة ذكاء اصطناعي آمنة صوت الزيارة إلى ملاحظات مكتوبة للطبيب فقط.',
+      ai_q: 'هل تريد تقريرًا بالذكاء الاصطناعي لهذه الزيارة؟ يُرسل صوت الزيارة بأمان، ويُحفظ التقرير في صفحة الزيارة ويصل إلى بريدك. يقرأ التقرير أيضًا الأشعة والتحاليل المرفوعة للزيارة.', ai_notes: 'ملاحظاتك (اختياري)', ai_go: 'اعمل التقرير', ai_skip: 'ليس الآن',
+      ai_up: 'جارٍ رفع صوت الزيارة… %p', ai_wait: 'بدأ إعداد التقرير. سيصل إلى بريدك ويظهر في صفحة الزيارة خلال دقائق.', ai_fail: 'تعذر بدء التقرير: %e', ai_save: 'احفظ ملف الصوت',
       yes: 'أوافق', no: 'لا أوافق', leave_q: 'التسجيل ما زال يعمل. إذا خرجت سيتوقف.',
       wael: 'د. وائل', hedya: 'د. هدية', doc: 'الطبيب',
       left: 'متبقي %m د', over_t: 'انتهى وقت الزيارة', left5: 'متبقي ٥ دقائق على نهاية وقت الزيارة.'
@@ -38,7 +41,9 @@
       rec_fail: 'Recording did not start. Choose this tab in the window and try again.',
       rec_noaudio: 'The call sound is not being recorded (only your voice). Stop and start again, and turn on "Also share tab audio".',
       rec_saved: 'The recording was saved to the Downloads folder on this computer.', rec_on: 'This visit is being recorded.',
-      rec_ask: '%d would like to record this visit (sound, video and whiteboard) for your medical file. The doctor keeps the recording privately; it is not shared.',
+      rec_ask: '%d would like to record this visit (sound, video and whiteboard) for your medical file. The doctor keeps the recording privately; it is not shared. A secure AI tool may turn the conversation into written notes for the doctor only.',
+      ai_q: 'Make an AI report of this visit? The visit sound is sent securely; the report is saved on the visit and emailed to you. It also reads the X-rays and tests sent for this visit.', ai_notes: 'Your notes (optional)', ai_go: 'Make the report', ai_skip: 'Not now',
+      ai_up: 'Sending the visit sound… %p', ai_wait: 'The report has started. It will be emailed to you and shown on the visit in a few minutes.', ai_fail: 'The report could not start: %e', ai_save: 'Save the sound file',
       yes: 'I agree', no: 'Don\'t record', leave_q: 'The recording is still running. It will stop if you leave.',
       wael: 'Dr. Wael', hedya: 'Dr. Hedya', doc: 'The doctor',
       left: '%m min left', over_t: 'Visit time is over', left5: '5 minutes left in this visit.'
@@ -301,18 +306,27 @@
         var types = ['video/mp4;codecs=avc1,opus', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
         var mime = types.filter(function (t) { return MediaRecorder.isTypeSupported(t); })[0] || '';
         var mr = new MediaRecorder(out, mime ? { mimeType: mime, videoBitsPerSecond: 1500000 } : {}), chunks = [];
+        var am = null, achunks = [];
+        try {
+          var at = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm'].filter(function (t) { return MediaRecorder.isTypeSupported(t); })[0];
+          if (at && visitId) {
+            am = new MediaRecorder(dest.stream, { mimeType: at, audioBitsPerSecond: 32000 });
+            am.ondataavailable = function (e) { if (e.data && e.data.size) achunks.push(e.data); };
+            am.onstop = function () { if (achunks.length) aiOffer(new Blob(achunks, { type: am.mimeType || at })); };
+          }
+        } catch (e) { am = null; }
         mr.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
         mr.onstop = function () {
           var type = mr.mimeType || mime || 'video/webm', ext = /mp4/.test(type) ? 'mp4' : 'webm';
           download(new Blob(chunks, { type: type }), 'BreatheEasy-visit' + (visitId ? '-' + visitId : '') + '-' + stamp() + '.' + ext);
           toast(T.rec_saved, 9000);
         };
-        rec = { mr: mr, stop: function () {
+        rec = { mr: mr, am: am, stop: function () {
           [disp, mic].forEach(function (st) { if (st) st.getTracks().forEach(function (t) { t.stop(); }); });
           try { ac.close(); } catch (e) {}
         } };
         disp.getVideoTracks()[0].addEventListener('ended', function () { stopRec(); });
-        mr.start(1000);
+        mr.start(1000); if (am) am.start(5000);
         dot(true); $('tRec').textContent = T.rec_stop; $('tRec').classList.add('on');
         send({ rec: 'on' });
         if (!tabAudio.length) toast(T.rec_noaudio, 15000);
@@ -325,9 +339,59 @@
       if (!rec) return;
       var x = rec; rec = null;
       try { if (x.mr.state !== 'inactive') x.mr.stop(); } catch (e) {}
+      try { if (x.am && x.am.state !== 'inactive') x.am.stop(); } catch (e) {}
       x.stop();
       dot(false); if ($('tRec')) { $('tRec').textContent = T.rec; $('tRec').classList.remove('on'); }
       send({ rec: 'off' });
+    }
+
+    /* ---------- AI report from the recording (doctor) ---------- */
+    function staffAuth() {
+      var C = window.BE_SUPA || {};
+      if (!window.supabase) return Promise.resolve('');
+      var sb = window.supabase.createClient(C.url, C.key, { auth: { persistSession: true, autoRefreshToken: false, detectSessionInUrl: false } });
+      return sb.auth.getSession().then(function (s) { return s && s.data && s.data.session ? s.data.session.access_token : ''; });
+    }
+    function vai(body, at) {
+      var C = window.BE_SUPA || {};
+      return fetch(C.url + '/functions/v1/visit-ai', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: C.key, Authorization: 'Bearer ' + at }, body: JSON.stringify(body) })
+        .then(function (res) { return res.json().catch(function () { return {}; }).then(function (j) { if (!res.ok) throw new Error(j.error || ('error ' + res.status)); return j; }); });
+    }
+    function putFile(url, blob, onp) {  /* XHR so the doctor sees the upload progress */
+      return new Promise(function (ok, no) {
+        var x = new XMLHttpRequest(); x.open('PUT', url); x.setRequestHeader('Content-Type', blob.type); x.setRequestHeader('apikey', (window.BE_SUPA || {}).key || '');
+        x.upload.onprogress = function (e) { if (e.lengthComputable) onp(Math.round(e.loaded * 100 / e.total) + '%'); };
+        x.onload = function () { x.status < 300 ? ok() : no(new Error('upload ' + x.status)); };
+        x.onerror = function () { no(new Error('upload')); };
+        x.send(blob);
+      });
+    }
+    function aiOffer(blob) {
+      if (!document.body.contains(pop) || stage.hidden) { pop.classList.add('fix'); document.body.appendChild(pop); }  /* the doctor already left the call */
+      var ext = /mp4/.test(blob.type) ? 'm4a' : 'webm', name = 'visit-' + visitId + '-sound-' + stamp() + '.' + ext;
+      openPop('<p class="c-msg">' + esc(T.ai_q) + '</p><label class="c-small" for="tAiN">' + esc(T.ai_notes) + '</label><textarea id="tAiN" class="c-in" rows="3" maxlength="4000" style="width:100%;margin:4px 0 10px"></textarea>' +
+        '<p class="c-row"><button type="button" class="c-btn sm" id="tAiGo">' + esc(T.ai_go) + '</button><button type="button" class="c-btn ghost sm" id="tAiNo">' + esc(T.ai_skip) + '</button></p><p class="c-small" id="tAiMsg"></p>');
+      $('tAiNo').onclick = closePop;
+      $('tAiGo').onclick = function () {
+        var btn = this, msg = $('tAiMsg'), notes = $('tAiN').value, at = '';
+        btn.disabled = true; $('tAiNo').disabled = true; msg.textContent = T.ai_up.replace('%p', '');
+        staffAuth().then(function (a) {
+          at = a; if (!at) throw new Error('signin');
+          return vai({ action: 'upload_url', id: visitId, name: name, mime: blob.type, size: blob.size, kind: 'audio' }, at);
+        }).then(function (u) {
+          return putFile(u.url, blob, function (p) { msg.textContent = T.ai_up.replace('%p', p); }).then(function () {
+            return vai({ action: 'uploaded', id: visitId, path: u.path, name: u.name, mime: u.mime, kind: 'audio' }, at);
+          });
+        }).then(function (f) {
+          return vai({ action: 'report', id: visitId, audio: f.file.id, notes: notes }, at);
+        }).then(function () {
+          openPop('<p class="c-msg">' + esc(T.ai_wait) + '</p><p><button type="button" class="c-btn ghost sm" id="tPopX">' + esc(T.close) + '</button></p>'); $('tPopX').onclick = closePop;
+        }).catch(function (e) {
+          msg.textContent = T.ai_fail.replace('%e', e.message);
+          btn.textContent = T.ai_save; btn.disabled = false; $('tAiNo').disabled = false;
+          btn.onclick = function () { download(blob, name); };
+        });
+      };
     }
     function beforeUnload(e) { if (rec) { e.preventDefault(); e.returnValue = T.leave_q; return T.leave_q; } }
     window.addEventListener('beforeunload', beforeUnload);

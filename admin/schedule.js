@@ -12,6 +12,15 @@
 
   var M = {
     en: {
+      ai_h: 'Files and AI report', ai_files: 'Files for this visit', ai_none: 'No files yet.', ai_by_p: 'from the patient', ai_by_s: 'from the clinic',
+      k_xray: 'X-ray / CT', k_lab: 'Lab test', k_report: 'Medical report', k_photo: 'Photo', k_other: 'Other', k_audio: 'Visit sound recording',
+      ai_add: 'Add files', ai_kind: 'Type', ai_up: 'Sending…', ai_up_ok: 'Added.', ai_del_q: 'Delete this file for good?', ai_del: 'Delete',
+      ai_make_h: 'AI report for the doctor', ai_make_p: 'Claude reads the visit sound (if chosen), the files above and your notes, and writes a detailed report. It is saved here and emailed to the doctor. It is a draft to help you, not a diagnosis.',
+      ai_rec: 'Visit sound', ai_rec_none: 'None (files and notes only)', ai_notes: 'Your notes (optional)', ai_go: 'Make AI report', ai_again: 'Make again',
+      ai_busy_q: 'Waiting to start…', ai_busy_t: 'Listening to the visit…', ai_busy_t2: 'Visit turned into text. Writing the report…', ai_busy_w: 'Writing the report (1–3 minutes)…',
+      ai_err: 'The report failed', ai_retry: 'Try again', ai_mailed: 'Emailed to %e', ai_notmailed: 'Not emailed', ai_copy: 'Copy', ai_copied: 'Copied', ai_tr: 'Show the visit transcript',
+      ai_setup: 'The AI is not set up yet. Add ANTHROPIC_API_KEY in Supabase → Edge Functions → Secrets (and DEEPGRAM_API_KEY to use visit recordings).', ai_setup_s: 'To use visit recordings, add DEEPGRAM_API_KEY in Supabase → Edge Functions → Secrets.',
+      ai_warn: 'AI draft — check it against the visit and the original images. Not a diagnosis.',
       h: 'Schedule', p: 'Your visits by week. Click a visit to move it, change it or cancel it. The patient is told by email, and you can also send them a WhatsApp message.',
       prev: 'Previous', next: 'Next', today: 'Today', week: 'Week', day: 'Day', all: 'Both doctors', show_off: 'Show cancelled',
       wael: 'Dr. Wael', hedya: 'Dr. Hedya', first: 'New consultation', fu: 'Follow-up', closed: 'Closed', off: 'No clinic',
@@ -40,6 +49,15 @@
       cal_note: 'Google Calendar refreshes every few hours; iPhone about every 15–60 minutes. Keep this link private: anyone with it can see your visit times. On Android, open Google Calendar on a computer once to add it, and it then shows on your phone.', not_found: 'This visit could not be found.'
     },
     ar: {
+      ai_h: 'الملفات وتقرير الذكاء الاصطناعي', ai_files: 'ملفات هذه الزيارة', ai_none: 'لا توجد ملفات بعد.', ai_by_p: 'من المريض', ai_by_s: 'من العيادة',
+      k_xray: 'أشعة / مقطعية', k_lab: 'تحليل', k_report: 'تقرير طبي', k_photo: 'صورة', k_other: 'أخرى', k_audio: 'تسجيل صوت الزيارة',
+      ai_add: 'أضف ملفات', ai_kind: 'النوع', ai_up: 'جارٍ الإرسال…', ai_up_ok: 'تمت الإضافة.', ai_del_q: 'حذف هذا الملف نهائيًا؟', ai_del: 'حذف',
+      ai_make_h: 'تقرير الذكاء الاصطناعي للطبيب', ai_make_p: 'يقرأ Claude صوت الزيارة (إن اخترته) والملفات أعلاه وملاحظاتك، ويكتب تقريرًا مفصلًا يُحفظ هنا ويُرسل إلى بريد الطبيب. هو مسودة للمساعدة وليس تشخيصًا.',
+      ai_rec: 'صوت الزيارة', ai_rec_none: 'بدون (الملفات والملاحظات فقط)', ai_notes: 'ملاحظاتك (اختياري)', ai_go: 'اعمل تقرير الذكاء الاصطناعي', ai_again: 'اعمله مرة أخرى',
+      ai_busy_q: 'في انتظار البدء…', ai_busy_t: 'يستمع إلى الزيارة…', ai_busy_t2: 'تم تحويل الزيارة إلى نص. يكتب التقرير…', ai_busy_w: 'يكتب التقرير (من دقيقة إلى ٣ دقائق)…',
+      ai_err: 'تعذر عمل التقرير', ai_retry: 'حاول مرة أخرى', ai_mailed: 'أُرسل إلى %e', ai_notmailed: 'لم يُرسل بالبريد', ai_copy: 'نسخ', ai_copied: 'تم النسخ', ai_tr: 'اعرض نص الزيارة',
+      ai_setup: 'الذكاء الاصطناعي غير مفعّل بعد. أضف ANTHROPIC_API_KEY في Supabase ← Edge Functions ← Secrets (و DEEPGRAM_API_KEY لاستخدام تسجيلات الزيارة).', ai_setup_s: 'لاستخدام تسجيلات الزيارة، أضف DEEPGRAM_API_KEY في Supabase ← Edge Functions ← Secrets.',
+      ai_warn: 'مسودة ذكاء اصطناعي — راجعها مع الزيارة والصور الأصلية. ليست تشخيصًا.',
       h: 'الجدول', p: 'مواعيدك أسبوعيًا. اضغط على أي موعد لنقله أو تغييره أو إلغائه. يصل المريض بريد إلكتروني تلقائيًا، ويمكنك أيضًا إرسال رسالة واتساب.',
       prev: 'السابق', next: 'التالي', today: 'اليوم', week: 'أسبوع', day: 'يوم', all: 'الطبيبان', show_off: 'إظهار الملغى',
       wael: 'د. وائل', hedya: 'د. هدية', first: 'كشف جديد', fu: 'متابعة', closed: 'مغلق', off: 'لا توجد عيادة',
@@ -214,8 +232,10 @@
     } else if (ed && b.status === 'cancelled') {
       h += '<div class="scd-acts">' + waBtn(b, 'cancel', m('wa_cancel')) + '</div>';
     }
+    if (b.status !== 'held') h += '<section class="scd-ai" id="scdAi"><h3>' + esc(m('ai_h')) + '</h3><p class="muted small">' + esc(m('loading')) + '</p></section>';
     $('#scdBody').innerHTML = h;
     $('#scDrawer').hidden = false;
+    if (b.status !== 'held') aiBox(b, ed);
     var f = $('#scEdit');
     if (f) {
       f.day.addEventListener('change', function () { slots(b); });
@@ -224,6 +244,110 @@
       slots(b);
     }
     render();
+  }
+
+  /* ---------- files and AI report for one visit (Edge Function "visit-ai") ---------- */
+  var aiPoll = null;
+  function vai(body) {
+    return sb.auth.getSession().then(function (s) {
+      var at = s && s.data && s.data.session ? s.data.session.access_token : '';
+      return fetch(A.url + '/functions/v1/visit-ai', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: A.key, Authorization: 'Bearer ' + at }, body: JSON.stringify(body) });
+    }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || ('error ' + r.status)); return j; }); });
+  }
+  function shrink(file) {
+    if (!/^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type)) return Promise.resolve(file);
+    return new Promise(function (res) {
+      var img = new Image(), u = URL.createObjectURL(file);
+      img.onload = function () {
+        var k = Math.min(1, 2400 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+        var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+        c.toBlob(function (bl) { res(bl && (bl.size < file.size || !/jpe?g/i.test(file.type)) ? new File([bl], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' }) : file); }, 'image/jpeg', 0.9);
+      };
+      img.onerror = function () { URL.revokeObjectURL(u); res(file); };
+      img.src = u;
+    });
+  }
+  function sendFile(id, file, kind) {
+    return (kind === 'audio' ? Promise.resolve(file) : shrink(file)).then(function (f) {
+      return vai({ action: 'upload_url', id: id, name: f.name, mime: f.type || 'application/octet-stream', size: f.size, kind: kind }).then(function (u) {
+        return fetch(u.url, { method: 'PUT', headers: { 'Content-Type': u.mime, apikey: A.key }, body: f }).then(function (r) {
+          if (!r.ok) throw new Error('upload ' + r.status);
+          return vai({ action: 'uploaded', id: id, path: u.path, name: u.name, mime: u.mime, kind: u.kind });
+        });
+      });
+    });
+  }
+  function md(t) {  /* the report: headings, bullets and bold only; everything escaped */
+    var out = '', ul = false;
+    String(t || '').split('\n').forEach(function (l) {
+      var h = /^#{1,4}\s+(.*)$/.exec(l), li = /^\s*[-*]\s+(.*)$/.exec(l), il = function (x) { return esc(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); };
+      if (!li && ul) { out += '</ul>'; ul = false; }
+      if (h) out += '<h4>' + il(h[1]) + '</h4>';
+      else if (li) { if (!ul) { out += '<ul>'; ul = true; } out += '<li dir="auto">' + il(li[1]) + '</li>'; }
+      else if (l.trim()) out += '<p dir="auto">' + il(l) + '</p>';
+    });
+    return out + (ul ? '</ul>' : '');
+  }
+  var kb = function (n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; };
+  function aiBox(b, ed) {
+    clearTimeout(aiPoll);
+    var box = $('#scdAi'); if (!box) return;
+    vai({ action: 'list', id: b.id }).then(function (j) {
+      box = $('#scdAi'); if (!box || openId !== b.id) return;
+      var files = j.files || [], reps = j.reports || [], audio = files.filter(function (f) { return f.kind === 'audio'; });
+      var busy = reps.some(function (r) { return /^(queued|transcribing|transcribed|writing)$/.test(r.status); });
+      var h = '<h3>' + esc(m('ai_h')) + '</h3>';
+      if (!j.ai || !j.ai.claude) h += '<p class="scd-ai-note">' + esc(m('ai_setup')) + '</p>';
+      else if (!j.ai.speech) h += '<p class="muted small">' + esc(m('ai_setup_s')) + '</p>';
+      h += '<p class="small"><b>' + esc(m('ai_files')) + '</b></p>' + (files.length ? '<ul class="scd-files">' + files.map(function (f) {
+        return '<li><span class="pill">' + esc(m('k_' + f.kind)) + '</span> ' + (f.url ? '<a target="_blank" rel="noopener" href="' + esc(f.url) + '">' + esc(f.name) + '</a>' : esc(f.name)) +
+          ' <span class="muted small">' + esc((f.uploaded_by === 'patient' ? m('ai_by_p') : m('ai_by_s')) + (f.size ? ' · ' + kb(f.size) : '')) + '</span>' +
+          (ed ? ' <button type="button" class="linkbtn" data-fdel="' + f.id + '">' + esc(m('ai_del')) + '</button>' : '') + '</li>';
+      }).join('') + '</ul>' : '<p class="muted small">' + esc(m('ai_none')) + '</p>');
+      if (ed) h += '<div class="scd-up"><select id="aiKind" aria-label="' + esc(m('ai_kind')) + '">' + ['xray', 'lab', 'report', 'photo', 'other', 'audio'].map(function (k) { return '<option value="' + k + '">' + esc(m('k_' + k)) + '</option>'; }).join('') + '</select>' +
+        '<label class="btn sm ghost">' + esc(m('ai_add')) + '<input type="file" id="aiFile" multiple hidden accept="image/*,application/pdf"></label><span class="small" id="aiUpMsg" role="status"></span></div>';
+      if (ed && j.ai && j.ai.claude) h += '<div class="scd-make"><p class="small"><b>' + esc(m('ai_make_h')) + '</b></p><p class="muted small">' + esc(m('ai_make_p')) + '</p>' +
+        '<label><span class="small">' + esc(m('ai_rec')) + '</span><select id="aiRec"><option value="">' + esc(m('ai_rec_none')) + '</option>' + audio.slice().reverse().map(function (f) { return '<option value="' + f.id + '">' + esc(f.name) + '</option>'; }).join('') + '</select></label>' +
+        '<label><span class="small">' + esc(m('ai_notes')) + '</span><textarea id="aiNotes" rows="2" maxlength="8000"></textarea></label>' +
+        '<div class="actions"><button type="button" class="btn sm" id="aiGo"' + (busy ? ' disabled' : '') + '>' + esc(reps.length ? m('ai_again') : m('ai_go')) + '</button><span class="form-msg small" id="aiMsg" role="status"></span></div></div>';
+      reps.forEach(function (r) {
+        h += '<article class="scd-rep" data-rep="' + r.id + '"><p class="muted small">' + esc(fWhen(r.created_at)) + '</p>';
+        if (r.status === 'done') {
+          h += '<p class="scd-ai-warn">' + esc(m('ai_warn')) + '</p><div class="scd-md">' + md(r.report) + '</div>' +
+            '<p class="muted small">' + esc((r.emailed_to ? m('ai_mailed').replace('%e', r.emailed_to) : m('ai_notmailed')) + (r.model ? ' · ' + r.model : '')) + '</p>' +
+            '<div class="scd-acts"><button type="button" class="btn sm ghost" data-copy="' + r.id + '">' + esc(m('ai_copy')) + '</button>' + (ed ? '<button type="button" class="btn sm ghost" data-retry="' + r.id + '">' + esc(m('ai_again')) + '</button>' : '') + '</div>';
+          if (r.transcript) h += '<details class="scd-tr"><summary class="small">' + esc(m('ai_tr')) + '</summary><pre dir="auto">' + esc(r.transcript) + '</pre></details>';
+        } else if (r.status === 'error') {
+          h += '<p class="scd-ai-note"><b>' + esc(m('ai_err')) + ':</b> ' + esc(r.error || '') + '</p>' + (ed ? '<button type="button" class="btn sm ghost" data-retry="' + r.id + '">' + esc(m('ai_retry')) + '</button>' : '');
+        } else {
+          h += '<p class="scd-busy"><span class="spin" aria-hidden="true"></span>' + esc(m({ queued: 'ai_busy_q', transcribing: 'ai_busy_t', transcribed: 'ai_busy_t2', writing: 'ai_busy_w' }[r.status])) + '</p>';
+          if (ed && Date.now() - Date.parse(r.updated_at) > 8 * 60000) h += '<button type="button" class="btn sm ghost" data-retry="' + r.id + '">' + esc(m('ai_retry')) + '</button>';
+        }
+        h += '</article>';
+      });
+      box.innerHTML = h;
+      box.onclick = function (e) {
+        var t = e.target, d = t.closest('[data-fdel]'), rt = t.closest('[data-retry]'), cp = t.closest('[data-copy]');
+        if (d && confirm(m('ai_del_q'))) { d.disabled = true; vai({ action: 'delete', id: b.id, file: +d.dataset.fdel }).then(function () { aiBox(b, ed); }, function (er) { alert(er.message); d.disabled = false; }); }
+        if (rt) { rt.disabled = true; vai({ action: 'retry', id: b.id, report: +rt.dataset.retry }).then(function () { aiBox(b, ed); }, function (er) { alert(er.message); rt.disabled = false; }); }
+        if (cp) { var rr = reps.filter(function (x) { return x.id === +cp.dataset.copy; })[0]; try { navigator.clipboard.writeText(rr.report); cp.textContent = m('ai_copied'); } catch (er) {} }
+      };
+      var kind = $('#aiKind'), fin = $('#aiFile');
+      if (kind) kind.onchange = function () { fin.accept = this.value === 'audio' ? 'audio/*,video/*' : 'image/*,application/pdf'; };
+      if (fin) fin.onchange = function () {
+        var fs = Array.prototype.slice.call(this.files || []), k = kind.value, msg = $('#aiUpMsg'), bad = [];
+        if (!fs.length) return; msg.textContent = m('ai_up');
+        fs.reduce(function (p, f) { return p.then(function () { return sendFile(b.id, f, k).catch(function (er) { bad.push(f.name + ': ' + er.message); }); }); }, Promise.resolve())
+          .then(function () { if (bad.length) alert(bad.join('\n')); aiBox(b, ed); });
+      };
+      var go = $('#aiGo');
+      if (go) go.onclick = function () {
+        go.disabled = true; $('#aiMsg').textContent = '';
+        vai({ action: 'report', id: b.id, audio: $('#aiRec').value || null, notes: $('#aiNotes').value }).then(function () { aiBox(b, ed); }, function (er) { $('#aiMsg').textContent = er.message; go.disabled = false; });
+      };
+      if (busy) aiPoll = setTimeout(function () { if (openId === b.id && !$('#scDrawer').hidden) aiBox(b, ed); }, 6000);
+    }).catch(function (er) { box = $('#scdAi'); if (box) box.innerHTML = '<h3>' + esc(m('ai_h')) + '</h3><p class="muted small">' + esc(er.message) + '</p>'; });
   }
   function closeDrawer() { $('#scDrawer').hidden = true; openId = null; render(); }
 
