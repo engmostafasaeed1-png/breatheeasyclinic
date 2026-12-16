@@ -281,6 +281,7 @@
   function md(t) {  /* the report: headings, bullets and bold only; everything escaped */
     var out = '', ul = false;
     String(t || '').split('\n').forEach(function (l) {
+      l = l.replace(/^\s*>\s?/, '');  /* quoted lines (the Arabic draft) show as plain text */
       var h = /^#{1,4}\s+(.*)$/.exec(l), li = /^\s*[-*]\s+(.*)$/.exec(l), il = function (x) { return esc(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); };
       if (!li && ul) { out += '</ul>'; ul = false; }
       if (h) out += '<h4>' + il(h[1]) + '</h4>';
