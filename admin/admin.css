@@ -361,3 +361,121 @@ body[data-role=doctor] .need-sup, body[data-role=doctor] .need-adm{display:none!
 .scd-busy .spin{width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--teal,#0d9488);border-radius:50%;animation:scdspin .9s linear infinite}
 @keyframes scdspin{to{transform:rotate(360deg)}}
 .scd-tr pre{white-space:pre-wrap;font-size:.8rem;max-height:40vh;overflow:auto;background:var(--cream,#f7f5ef);padding:8px;border-radius:8px}
+
+/* ---------- schedule list (agenda) + small shared bits, all widths ---------- */
+.sc-x-l{display:none}
+.sc-wrap.is-list{max-height:none;overflow:visible;border:0;background:transparent}
+.sc-list{display:flex;flex-direction:column;gap:8px}
+.sc-lday{font-size:.9rem;color:var(--navy);margin:12px 2px 0}
+.sc-lday:first-child{margin-top:0}
+.sc-lday.is-today{color:var(--green-d)}
+.sc-li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:58px;padding:10px 14px;border:1px solid var(--line);border-inline-start:5px solid #2c5d93;border-radius:12px;background:#fff;font:inherit;color:var(--ink);text-align:start;cursor:pointer}
+.sc-li.hedya{border-inline-start-color:#14806e}
+.sc-li.on{box-shadow:0 0 0 2px var(--green)}
+.sc-li.st-cancelled{opacity:.6}.sc-li.st-cancelled b{text-decoration:line-through}
+.sc-li-t{font-weight:600;color:var(--navy);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sc-li-m{min-width:0;overflow-wrap:anywhere}
+.sc-li-m b{display:block}
+.sc-li-m small{display:block;color:var(--muted);font-size:.8rem}
+.sc-li-s{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.pill.sc-vb{background:rgba(124,58,237,.12);color:#6d28d9}
+.scd-cam svg{width:16px;height:16px}
+.bk-open{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:start;text-decoration:underline;text-decoration-color:#c8d3e0;text-underline-offset:3px}
+.bk-open:hover{color:var(--navy-2)}
+.m-top,.m-bar,.m-back{display:none}
+
+/* ---------- phone app (<= 760px): top bar + bottom tab bar; the sidebar becomes the "More" sheet ---------- */
+@media (max-width:760px){
+  body{-webkit-tap-highlight-color:transparent}
+  .app{display:block;min-height:100vh}
+  .m-top{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:30;min-height:52px;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;background:var(--navy);color:#fff}
+  .m-top img{flex:none;background:#fff;border-radius:9px;padding:3px}
+  .m-top b{flex:1;min-width:0;font-weight:600;font-size:1.02rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .m-top .m-lang{color:#c9d6e6;min-height:44px;padding:0 6px}
+  .main{padding:14px 14px calc(86px + env(safe-area-inset-bottom));overflow-x:clip}
+  .m-bar{display:flex;position:fixed;inset-inline:0;bottom:0;z-index:42;padding:0 4px env(safe-area-inset-bottom);background:#fff;border-top:1px solid var(--line);box-shadow:0 -8px 24px -18px rgba(12,42,77,.5);-webkit-user-select:none;user-select:none}
+  html.ios-pwa .m-bar{padding-bottom:max(env(safe-area-inset-bottom),20px)}
+  .m-bar button{flex:1 1 0;min-width:0;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px;border:0;background:none;color:var(--muted);font-size:.72rem;cursor:pointer}
+  .m-bar button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .m-bar button svg{width:24px;height:24px}
+  .m-bar button.on{color:var(--green-d);font-weight:600}
+  .m-bar button.on svg{stroke-width:2.2}
+  .side{display:none}
+  body.m-more{overflow:hidden}
+  body.m-more .m-back{display:block;position:fixed;inset:0;z-index:40;background:rgba(12,42,77,.35)}
+  body.m-more .side{display:flex;position:fixed;inset-inline:0;top:auto;bottom:calc(58px + env(safe-area-inset-bottom));z-index:41;height:auto;max-height:calc(100vh - 140px);overflow:auto;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:12px;padding:16px 12px;border-radius:20px 20px 0 0;box-shadow:0 -20px 40px -20px rgba(0,0,0,.45)}
+  html.ios-pwa body.m-more .side{bottom:calc(58px + max(env(safe-area-inset-bottom),20px))}
+  .side-brand{display:none}
+  .tabs{flex-direction:column;overflow:visible;order:0;width:auto}
+  .tabs button{min-height:48px;padding:10px 14px;white-space:normal}
+  .tabs button.on{box-shadow:inset 3px 0 0 #9fdc7b}
+  [dir=rtl] .tabs button.on{box-shadow:inset -3px 0 0 #9fdc7b}
+  .tabs button.m-dup{position:absolute;width:1px;height:1px;min-height:0;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0)}
+  .side-foot,[dir=rtl] .side-foot{margin:0;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 18px;padding:10px 6px 0;border-top:1px solid rgba(255,255,255,.12)}
+  .side-foot .link{min-height:44px;display:inline-flex;align-items:center}
+  .side-foot .muted{display:block;flex-basis:100%}
+  .toast{bottom:calc(76px + env(safe-area-inset-bottom));max-width:calc(100vw - 28px);white-space:normal;text-align:center}
+
+  /* general: no iOS zoom on focus, bigger targets, nothing wider than the screen */
+  input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important}
+  input:not([type=checkbox]):not([type=radio]):not([type=range]),select{min-height:44px}
+  .code-box input{font-size:1.3rem!important}
+  h1{font-size:1.3rem}
+  .ph p{max-width:none}
+  .card{padding:16px 14px}
+  .btn{min-height:44px}
+  .btn.sm{min-height:40px;padding:8px 14px;font-size:.88rem}
+  .item{grid-template-columns:minmax(0,1fr)}
+  .item .acts{justify-content:flex-start}
+  .acct dd,.scd-r b{overflow-wrap:anywhere;min-width:0}
+  .sc-cal-link input{min-width:0}
+
+  /* Today + Bookings: each row becomes a card */
+  .bk-tbl,.bk-tbl tbody{display:block;width:100%}
+  .bk-tbl thead{display:none}
+  .bk-tbl tr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"d d d" "t p s" ". v v" ". ph ph" "a a a";gap:4px 12px;padding:12px 2px;border-bottom:1px solid var(--line)}
+  .bk-tbl tr:last-child{border-bottom:0}
+  .bk-tbl td,.team-tbl.bk-tbl td{display:block;padding:0;border:0}
+  .bk-tbl .bk-t{grid-area:t}
+  .bk-tbl .bk-p{grid-area:p;min-width:0;font-weight:500;overflow-wrap:anywhere}
+  .bk-tbl .bk-s{grid-area:s;text-align:end}
+  .bk-tbl .bk-d{grid-area:d;font-size:.8rem;color:var(--muted)}
+  .bk-tbl .bk-v{grid-area:v;font-size:.85rem;color:var(--muted)}
+  .bk-tbl .bk-ph{grid-area:ph;text-align:left}
+  [dir=rtl] .bk-tbl .bk-ph{text-align:right}
+  .bk-tbl .bk-ph a{display:inline-block;padding:6px 0}
+  .bk-tbl .bk-a{grid-area:a}
+  .bk-tbl .bk-acts{display:flex;justify-content:flex-start}
+  .bk-tbl .bk-acts .btn{flex:1 1 auto;min-height:44px}
+  .bk-today-meta{align-items:flex-start;text-align:start}
+
+  /* schedule */
+  .sc-card{padding:12px}
+  .sc-bar{flex-direction:column;align-items:stretch;gap:10px}
+  .sc-nav{display:grid;grid-template-columns:52px 1fr 52px;gap:8px}
+  .sc-nav b{grid-column:1/-1;order:-1;margin:0;text-align:center;font-size:1rem}
+  .sc-nav .btn{min-height:44px;font-size:1rem}
+  .sc-nav .btn[data-go="-1"],.sc-nav .btn[data-go="1"]{font-size:1.4rem;line-height:1}
+  .sc-tools{justify-content:space-between}
+  .sc-tools .seg{order:-1;display:flex;width:100%}
+  .sc-tools .seg button{flex:1;min-height:40px}
+  .sc-legend{gap:6px 12px;font-size:.75rem}
+  body.sc-lock{overflow:hidden}
+  .sc-panel{inset:0;width:100%;padding:0 16px calc(24px + env(safe-area-inset-bottom));gap:12px;box-shadow:none;overscroll-behavior:contain}
+  .sc-x{position:sticky;top:0;inset-inline-end:auto;z-index:2;flex:none;display:flex;align-items:center;gap:8px;width:calc(100% + 32px);min-height:56px;margin:0 -16px;padding:calc(6px + env(safe-area-inset-top)) 16px 6px;background:#fff;border-bottom:1px solid var(--line);font-size:1rem;font-weight:600;color:var(--navy);text-align:start}
+  .sc-x span[aria-hidden]{font-size:1.8rem;line-height:1;color:var(--muted)}
+  .sc-x-l{display:inline}
+  .sc-panel h2{padding-inline-end:0;font-size:1.25rem}
+  .sc-panel .btn,.sc-panel .btn.sm{min-height:48px;font-size:.95rem}
+  .scd-acts .btn{flex:1 1 140px}
+  .scd-call{margin:2px 0 4px}
+  .scd-call .btn{min-height:56px;font-size:1.05rem}
+  .scd-r{grid-template-columns:84px minmax(0,1fr);padding:10px 0}
+  .scd-r a{display:inline-block;padding:4px 0}
+  .scd-up select{flex:1 1 100%}
+  .scd-up .btn{flex:1 1 auto}
+  .scd-foot .btn{width:100%}
+  .scd-md{max-height:none}
+  .linkbtn{min-height:44px;padding:0 8px}
+}
+@media (hover:hover) and (pointer:fine){.scd-cam{display:none}}

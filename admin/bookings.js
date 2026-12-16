@@ -80,19 +80,22 @@
     return '<span class="bk-acts">' + h + '</span>';
   }
   function row(b, withDate) {
+    /* td classes let the phone layout (admin.css) show each row as a card instead of a wide table */
+    var name = A.openVisit ? '<button type="button" class="bk-open" data-open="' + b.id + '">' + esc(b.patient_name) + '</button>' : esc(b.patient_name);
     return '<tr class="' + (b.status === 'cancelled' ? 'is-off' : '') + '">' +
-      (withDate ? '<td>' + esc(fDate(b.starts_at)) + '</td>' : '') +
-      '<td class="n"><b>' + esc(fTime(b.starts_at)) + '</b></td>' +
-      '<td>' + esc(b.patient_name) + '<small class="muted bk-sub">' + esc(b.source === 'team' ? m('by_team') : m('by_web')) + (b.note ? ' · ' + esc(b.note) : '') + '</small></td>' +
-      '<td dir="ltr"><a href="tel:+2' + esc(b.phone) + '">' + esc(b.phone) + '</a></td>' +
-      '<td>' + esc(m(b.doctor_id)) + ' · ' + esc(m({ clinic_first: 'first', clinic_followup: 'fu', video_first: 'vfirst', video_followup: 'vfu' }[b.visit_type] || 'fu')) + '</td>' +
-      '<td>' + statusPill(b) + '</td><td>' + actions(b) + '</td></tr>';
+      (withDate ? '<td class="bk-d">' + esc(fDate(b.starts_at)) + '</td>' : '') +
+      '<td class="n bk-t"><b>' + esc(fTime(b.starts_at)) + '</b></td>' +
+      '<td class="bk-p">' + name + '<small class="muted bk-sub">' + esc(b.source === 'team' ? m('by_team') : m('by_web')) + (b.note ? ' · ' + esc(b.note) : '') + '</small></td>' +
+      '<td class="bk-ph" dir="ltr"><a href="tel:+2' + esc(b.phone) + '">' + esc(b.phone) + '</a></td>' +
+      '<td class="bk-v">' + esc(m(b.doctor_id)) + ' · ' + esc(m({ clinic_first: 'first', clinic_followup: 'fu', video_first: 'vfirst', video_followup: 'vfu' }[b.visit_type] || 'fu')) + '</td>' +
+      '<td class="bk-s">' + statusPill(b) + '</td><td class="bk-a">' + actions(b) + '</td></tr>';
   }
   function head(withDate) {
     return '<thead><tr>' + (withDate ? '<th>' + esc(m('date')) + '</th>' : '') + '<th>' + esc(m('time')) + '</th><th>' + esc(m('patient')) + '</th><th>' + esc(m('phone')) + '</th><th>' + esc(m('visit')) + '</th><th>' + esc(m('status')) + '</th><th></th></tr></thead>';
   }
   function mail(token, kind) { fetch(A.url + '/functions/v1/booking-email', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: A.key }, body: JSON.stringify({ token: token, kind: kind }) }).catch(function () {}); }
   function onAction(e) {
+    var o = e.target.closest('button[data-open]'); if (o && A.openVisit) { A.openVisit(+o.dataset.open); return; }
     var b = e.target.closest('button[data-st]'); if (!b) return;
     if (b.dataset.st === 'cancelled' && !confirm(m('cancel_q').replace('%s', b.dataset.nm || ''))) return;
     b.disabled = true;

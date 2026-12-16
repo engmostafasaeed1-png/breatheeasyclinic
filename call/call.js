@@ -213,7 +213,7 @@
         return call.join({ url: r.url, token: r.token }).then(function () {
           if (DEV && (DEV.cam || DEV.mic)) call.setInputDevicesAsync({ videoDeviceId: DEV.cam || undefined, audioDeviceId: DEV.mic || undefined });
           /* whiteboard, recording, add a person */
-          return script('/call/tools.js?v=2').then(function () { stopTools = window.BECallTools(call, r, AR, DEV, id); }, function () {});
+          return script('/call/tools.js?v=3').then(function () { stopTools = window.BECallTools(call, r, AR, DEV, id); }, function () {});
         });
       }).catch(function () { note(r, T.err); });
     }

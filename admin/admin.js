@@ -114,6 +114,7 @@
     $$('[data-t]').forEach(function (el) { var k = el.getAttribute('data-t'); el.textContent = (l === 'ar' ? AR_T[k] : EN_T[k]) || EN_T[k]; });
     $$('[data-lang-toggle]').forEach(function (b) { b.textContent = l === 'ar' ? 'English' : 'العربية'; });
     if (lastStats) renderStats(lastStats);
+    syncPhone();
     if (sb && !$('#app').hidden) { loadNews(); loadPhotos(); renderSubs(); if (hoursState) renderWeek(); renderClosed(); renderVid(); if (acctUser) renderAccount(); if (ROLE) { applyRole(); renderTeam(); } }
   }
   $$('[data-lang-toggle]').forEach(function (b) { b.addEventListener('click', function () { setLang(lang === 'ar' ? 'en' : 'ar'); }); });
@@ -314,6 +315,67 @@
       if (b.dataset.tab === 'team') loadTeam();
     });
   });
+
+  /* ---------- phone app shell (<= 760px): top bar, bottom tab bar, "More" sheet ----------
+     The bottom bar and the sheet reuse the sidebar's own tab buttons (same handlers, same role rules);
+     the sheet IS the sidebar, shown as a bottom sheet. Desktop never sees any of this (CSS). */
+  var phoneBar = null, phoneTop = null, PHONE_TABS = ['today', 'schedule', 'bookings'];
+  EN_T.m_more = 'More'; AR_T.m_more = 'المزيد'; if (!AR_T.tab_schedule) AR_T.tab_schedule = 'الجدول';
+  var isPhone = function () { return window.matchMedia('(max-width:760px)').matches; };
+  if (window.navigator.standalone === true) document.documentElement.classList.add('ios-pwa');
+  function sheet(open) {
+    document.body.classList.toggle('m-more', !!open);
+    if (phoneBar) $('[data-m=more]', phoneBar).setAttribute('aria-expanded', open ? 'true' : 'false');
+    syncPhone();
+  }
+  function syncPhone() {
+    if (!phoneBar) return;
+    var on = $('.tabs button.on'), tab = on ? on.dataset.tab : '', open = document.body.classList.contains('m-more');
+    $('#mTitle').textContent = on ? ($('span', on) || on).textContent : '';
+    $$('button[data-m]', phoneBar).forEach(function (x) {
+      var me = x.dataset.m === 'more' ? (open || PHONE_TABS.indexOf(tab) < 0) : (!open && x.dataset.m === tab);
+      x.classList.toggle('on', me); if (x.dataset.m !== 'more') x.setAttribute('aria-current', me ? 'page' : 'false');
+    });
+  }
+  (function phoneShell() {
+    var app = $('#app'); if (!app) return;
+    var T = function (k) { return (lang === 'ar' ? AR_T[k] : EN_T[k]) || EN_T[k] || k; };
+    phoneTop = document.createElement('header'); phoneTop.className = 'm-top';
+    phoneTop.innerHTML = '<img src="../assets/logo-mark.png" alt="" width="28" height="29"><b id="mTitle"></b><button class="link m-lang" type="button" data-lang-toggle>' + (lang === 'ar' ? 'English' : 'العربية') + '</button>';
+    app.insertBefore(phoneTop, app.firstChild);
+    $('.m-lang', phoneTop).addEventListener('click', function () { setLang(lang === 'ar' ? 'en' : 'ar'); });
+    phoneBar = document.createElement('nav'); phoneBar.className = 'm-bar'; phoneBar.setAttribute('aria-label', 'Main');
+    var moreIco = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>';
+    phoneBar.innerHTML = PHONE_TABS.map(function (t) {
+      var src = $('.tabs button[data-tab=' + t + ']'), ico = src ? $('svg', src) : null, sp = src ? $('span', src) : null, k = sp ? sp.getAttribute('data-t') : '';
+      return '<button type="button" data-m="' + t + '">' + (ico ? ico.outerHTML : '') + '<span data-t="' + esc(k) + '">' + esc(T(k)) + '</span></button>';
+    }).join('') + '<button type="button" data-m="more" aria-haspopup="true" aria-expanded="false">' + moreIco + '<span data-t="m_more">' + esc(T('m_more')) + '</span></button>';
+    app.appendChild(phoneBar);
+    var back = document.createElement('div'); back.className = 'm-back'; app.appendChild(back);
+    back.addEventListener('click', function () { sheet(false); });
+    phoneBar.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-m]'); if (!b) return;
+      if (b.dataset.m === 'more') return sheet(!document.body.classList.contains('m-more'));
+      var src = $('.tabs button[data-tab=' + b.dataset.m + ']');
+      sheet(false); if (src && !src.classList.contains('on')) src.click(); else window.scrollTo(0, 0);
+    });
+    /* in the sheet, hide the tabs that are already on the bottom bar (not display:none: applyRole checks that) */
+    PHONE_TABS.forEach(function (t) { var s = $('.tabs button[data-tab=' + t + ']'); if (s) s.classList.add('m-dup'); });
+    $$('.tabs button').forEach(function (b) { b.addEventListener('click', function () { if (isPhone()) { sheet(false); window.scrollTo(0, 0); } else syncPhone(); }); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.body.classList.contains('m-more')) sheet(false); });
+    window.matchMedia('(max-width:760px)').addListener(function (q) { if (!q.matches) sheet(false); });
+    /* on a phone, admins land on Today instead of Visitors (doctors already land on Schedule) */
+    var landed = false;
+    document.addEventListener('be:role', function () {
+      if (landed) return; landed = true;
+      setTimeout(function () {
+        var on = $('.tabs button.on'), t = $('.tabs button[data-tab=today]');
+        if (isPhone() && ROLE !== 'doctor' && on && on.dataset.tab === 'dash' && t) t.click();
+        syncPhone();
+      }, 0);
+    });
+    syncPhone();
+  })();
 
   /* ---------- dashboard ---------- */
   var days = 30;

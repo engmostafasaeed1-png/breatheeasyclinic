@@ -14,7 +14,7 @@
     en: {
       ai_h: 'Files and AI report', ai_files: 'Files for this visit', ai_none: 'No files yet.', ai_by_p: 'from the patient', ai_by_s: 'from the clinic',
       k_xray: 'X-ray / CT', k_lab: 'Lab test', k_report: 'Medical report', k_photo: 'Photo', k_other: 'Other', k_audio: 'Visit sound recording',
-      ai_add: 'Add files', ai_kind: 'Type', ai_up: 'Sending…', ai_up_ok: 'Added.', ai_del_q: 'Delete this file for good?', ai_del: 'Delete',
+      ai_add: 'Add files', ai_cam: 'Take photo', ai_kind: 'Type', ai_up: 'Sending…', ai_up_ok: 'Added.', ai_del_q: 'Delete this file for good?', ai_del: 'Delete',
       ai_make_h: 'AI report for the doctor', ai_make_p: 'Claude reads the visit sound (if chosen), the files above and your notes, and writes a detailed report. It is saved here and emailed to the doctor. It is a draft to help you, not a diagnosis.',
       ai_rec: 'Visit sound', ai_rec_none: 'None (files and notes only)', ai_notes: 'Your notes (optional)', ai_go: 'Make AI report', ai_again: 'Make again',
       ai_busy_q: 'Waiting to start…', ai_busy_t: 'Listening to the visit…', ai_busy_t2: 'Visit turned into text. Writing the report…', ai_busy_w: 'Writing the report (1–3 minutes)…',
@@ -22,7 +22,7 @@
       ai_setup: 'The AI is not set up yet. Add ANTHROPIC_API_KEY in Supabase → Edge Functions → Secrets (and DEEPGRAM_API_KEY to use visit recordings).', ai_setup_s: 'To use visit recordings, add DEEPGRAM_API_KEY in Supabase → Edge Functions → Secrets.',
       ai_warn: 'AI draft — check it against the visit and the original images. Not a diagnosis.',
       h: 'Schedule', p: 'Your visits by week. Click a visit to move it, change it or cancel it. The patient is told by email, and you can also send them a WhatsApp message.',
-      prev: 'Previous', next: 'Next', today: 'Today', week: 'Week', day: 'Day', all: 'Both doctors', show_off: 'Show cancelled',
+      prev: 'Previous', next: 'Next', today: 'Today', week: 'Week', day: 'Day', list: 'List', n_list: '%n visits in the next 14 days', all: 'Both doctors', show_off: 'Show cancelled',
       wael: 'Dr. Wael', hedya: 'Dr. Hedya', first: 'New consultation', fu: 'Follow-up', closed: 'Closed', off: 'No clinic',
       s_confirmed: 'Booked', s_done: 'Done', s_no_show: 'Missed', s_cancelled: 'Cancelled', s_held: 'Waiting for payment',
       n_week: '%n visits this week', n_day: '%n visits', none: 'No visits.',
@@ -51,7 +51,7 @@
     ar: {
       ai_h: 'الملفات وتقرير الذكاء الاصطناعي', ai_files: 'ملفات هذه الزيارة', ai_none: 'لا توجد ملفات بعد.', ai_by_p: 'من المريض', ai_by_s: 'من العيادة',
       k_xray: 'أشعة / مقطعية', k_lab: 'تحليل', k_report: 'تقرير طبي', k_photo: 'صورة', k_other: 'أخرى', k_audio: 'تسجيل صوت الزيارة',
-      ai_add: 'أضف ملفات', ai_kind: 'النوع', ai_up: 'جارٍ الإرسال…', ai_up_ok: 'تمت الإضافة.', ai_del_q: 'حذف هذا الملف نهائيًا؟', ai_del: 'حذف',
+      ai_add: 'أضف ملفات', ai_cam: 'التقط صورة', ai_kind: 'النوع', ai_up: 'جارٍ الإرسال…', ai_up_ok: 'تمت الإضافة.', ai_del_q: 'حذف هذا الملف نهائيًا؟', ai_del: 'حذف',
       ai_make_h: 'تقرير الذكاء الاصطناعي للطبيب', ai_make_p: 'يقرأ Claude صوت الزيارة (إن اخترته) والملفات أعلاه وملاحظاتك، ويكتب تقريرًا مفصلًا يُحفظ هنا ويُرسل إلى بريد الطبيب. هو مسودة للمساعدة وليس تشخيصًا.',
       ai_rec: 'صوت الزيارة', ai_rec_none: 'بدون (الملفات والملاحظات فقط)', ai_notes: 'ملاحظاتك (اختياري)', ai_go: 'اعمل تقرير الذكاء الاصطناعي', ai_again: 'اعمله مرة أخرى',
       ai_busy_q: 'في انتظار البدء…', ai_busy_t: 'يستمع إلى الزيارة…', ai_busy_t2: 'تم تحويل الزيارة إلى نص. يكتب التقرير…', ai_busy_w: 'يكتب التقرير (من دقيقة إلى ٣ دقائق)…',
@@ -59,7 +59,7 @@
       ai_setup: 'الذكاء الاصطناعي غير مفعّل بعد. أضف ANTHROPIC_API_KEY في Supabase ← Edge Functions ← Secrets (و DEEPGRAM_API_KEY لاستخدام تسجيلات الزيارة).', ai_setup_s: 'لاستخدام تسجيلات الزيارة، أضف DEEPGRAM_API_KEY في Supabase ← Edge Functions ← Secrets.',
       ai_warn: 'مسودة ذكاء اصطناعي — راجعها مع الزيارة والصور الأصلية. ليست تشخيصًا.',
       h: 'الجدول', p: 'مواعيدك أسبوعيًا. اضغط على أي موعد لنقله أو تغييره أو إلغائه. يصل المريض بريد إلكتروني تلقائيًا، ويمكنك أيضًا إرسال رسالة واتساب.',
-      prev: 'السابق', next: 'التالي', today: 'اليوم', week: 'أسبوع', day: 'يوم', all: 'الطبيبان', show_off: 'إظهار الملغى',
+      prev: 'السابق', next: 'التالي', today: 'اليوم', week: 'أسبوع', day: 'يوم', list: 'قائمة', n_list: '%n موعد خلال ١٤ يومًا', all: 'الطبيبان', show_off: 'إظهار الملغى',
       wael: 'د. وائل', hedya: 'د. هدية', first: 'كشف جديد', fu: 'متابعة', closed: 'مغلق', off: 'لا توجد عيادة',
       s_confirmed: 'محجوز', s_done: 'تمت', s_no_show: 'لم يحضر', s_cancelled: 'ملغى', s_held: 'في انتظار الدفع',
       n_week: '%n موعد هذا الأسبوع', n_day: '%n موعد', none: 'لا توجد مواعيد.',
@@ -114,7 +114,8 @@
   var myDoc = null, sched = { days: {}, closed: [], video: [] }, list = [], cur = dayStr(), mode = window.innerWidth < 760 ? 'day' : 'week', docF = '', showOff = false, built = false, timer = null, openId = null;
   var mayEdit = function (b) { return A.can('supervisor') || (myDoc && myDoc === b.doctor_id); };
   function startDay() { return mode === 'week' ? addDays(cur, -((dow(cur) + 1) % 7)) : cur; } /* week starts Saturday */
-  function nDays() { return mode === 'week' ? 7 : 1; }
+  function nDays() { return mode === 'week' ? 7 : mode === 'list' ? 14 : 1; } /* list = agenda of the next 14 days */
+  var isPhone = function () { return window.matchMedia('(max-width:760px)').matches; };
   function closedOn(d, doc) { return (sched.closed || []).some(function (c) { return c.date === d && (!c.doctor || c.doctor === doc); }); }
   function shift(d) { var s = (sched.days || {})[String(dow(d))]; return s && s.id ? s : null; }
   function visibleShift(d) { var s = shift(d); return s && (!docF || docF === s.id) ? s : null; }
@@ -142,11 +143,11 @@
         '<div class="sc-tools"><span class="muted small" id="scCount"></span>' +
           '<select id="scDoc" class="need-sup" aria-label="' + esc(m('all')) + '"><option value="">' + esc(m('all')) + '</option><option value="wael">' + esc(m('wael')) + '</option><option value="hedya">' + esc(m('hedya')) + '</option></select>' +
           '<label class="check small"><input type="checkbox" id="scOff"' + (showOff ? ' checked' : '') + '>' + esc(m('show_off')) + '</label>' +
-          '<div class="seg"><button type="button" data-mode="week">' + esc(m('week')) + '</button><button type="button" data-mode="day">' + esc(m('day')) + '</button></div></div>' +
+          '<div class="seg"><button type="button" data-mode="week">' + esc(m('week')) + '</button><button type="button" data-mode="day">' + esc(m('day')) + '</button><button type="button" data-mode="list">' + esc(m('list')) + '</button></div></div>' +
       '</div><div class="sc-legend"><span class="lg wael">' + esc(m('wael')) + '</span><span class="lg hedya">' + esc(m('hedya')) + '</span><span class="lg st-done">' + esc(m('s_done')) + '</span><span class="lg st-no_show">' + esc(m('s_no_show')) + '</span><span class="lg st-held">' + esc(m('s_held')) + '</span></div>' +
       '<div class="sc-wrap" id="scWrap"></div></div>' +
       '<details class="card sc-cal" id="scCal"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg>' + esc(m('cal_h')) + '</summary><div id="scCalBody"><p class="muted">' + esc(m('loading')) + '</p></div></details>' +
-      '<div class="sc-drawer" id="scDrawer" hidden><div class="sc-back" data-close></div><aside class="sc-panel" role="dialog" aria-modal="true" aria-labelledby="scdH"><button class="sc-x" type="button" data-close aria-label="' + esc(m('close')) + '">×</button><div id="scdBody"></div></aside></div>';
+      '<div class="sc-drawer" id="scDrawer" hidden><div class="sc-back" data-close></div><aside class="sc-panel" role="dialog" aria-modal="true" aria-labelledby="scdH"><button class="sc-x" type="button" data-close aria-label="' + esc(m('close')) + '"><span aria-hidden="true">×</span><span class="sc-x-l">' + esc(m('close')) + '</span></button><div id="scdBody"></div></aside></div>';
     $('#scDoc').value = docF;
     $('#scDoc').addEventListener('change', function () { docF = this.value; load(); });
     $('#scOff').addEventListener('change', function () { showOff = this.checked; render(); });
@@ -155,6 +156,17 @@
       p.dataset.wired = '1';
       p.addEventListener('click', onClick);
       document.addEventListener('keydown', function (e) { var d = $('#scDrawer'); if (e.key === 'Escape' && d && !d.hidden) closeDrawer(); });
+      /* swipe left/right on the day or list view to change day (mirrored in Arabic) */
+      var sx = null, sy = 0;
+      p.addEventListener('touchstart', function (e) { var w = $('#scWrap'); sx = (mode !== 'week' && e.touches.length === 1 && w && w.contains(e.target)) ? e.touches[0].clientX : null; sy = e.touches[0].clientY; }, { passive: true });
+      p.addEventListener('touchend', function (e) {
+        if (sx == null) return;
+        var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; sx = null;
+        if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+        var g = dx < 0 ? 1 : -1; if (AR()) g = -g;
+        cur = addDays(cur, g * nDays()); load();
+      }, { passive: true });
+      window.addEventListener('popstate', function () { if (pushed) { pushed = false; var d = $('#scDrawer'); if (d && !d.hidden) closeDrawer(true); } });
     }
     if (A.applyRole) A.applyRole();
   }
@@ -177,6 +189,7 @@
     var s = startDay(), n = nDays(), days = [], i, lo = 24 * 60, hi = 0, today = dayStr();
     for (i = 0; i < n; i++) days.push(addDays(s, i));
     var shown = list.filter(function (b) { return showOff || b.status !== 'cancelled'; });
+    if (mode === 'list') return renderList(days, shown, today);
     days.forEach(function (d) { var sh = visibleShift(d); if (sh) { lo = Math.min(lo, hm(sh.from)); hi = Math.max(hi, hm(sh.to)); } vidShifts(d).forEach(function (x) { lo = Math.min(lo, hm(x.from)); hi = Math.max(hi, hm(x.to)); }); });
     shown.forEach(function (b) { lo = Math.min(lo, minsOf(b.starts_at)); hi = Math.max(hi, minsOf(b.ends_at) || 24 * 60); });
     if (hi <= lo) { lo = 15 * 60; hi = 21 * 60; }
@@ -196,29 +209,53 @@
       var lbl = new Date(d + 'T12:00:00Z').toLocaleDateString(LOC(), { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' });
       return '<div class="sc-col' + (d === today ? ' is-today' : '') + (sh ? '' : ' is-off') + '"><div class="sc-dh">' + esc(lbl) + (sh ? '' : '<small>' + esc(m('off')) + '</small>') + '</div><div class="sc-body" style="height:' + H + 'px">' + inner + '</div></div>';
     }).join('');
+    $('#scWrap').classList.remove('is-list');
     $('#scWrap').innerHTML = '<div class="sc-grid" style="--n:' + n + '"><div class="sc-gut"><div class="sc-dh"></div><div class="sc-body" style="height:' + H + 'px">' + gutter + '</div></div>' + cols + '</div>';
-    var live = list.filter(function (b) { return b.status === 'confirmed' || b.status === 'done' || b.status === 'held'; }).length;
-    $('#scCount').textContent = (live === 1 && !AR() ? m(mode === 'week' ? 'n_week' : 'n_day').replace('visits', 'visit') : m(mode === 'week' ? 'n_week' : 'n_day')).replace('%n', live.toLocaleString(LOC()));
+    head();
+  }
+  function head() { /* count, title and mode buttons, shared by the calendar and the list */
+    var s = startDay(), n = nDays(), live = list.filter(function (b) { return b.status === 'confirmed' || b.status === 'done' || b.status === 'held'; }).length;
+    var key = mode === 'week' ? 'n_week' : mode === 'list' ? 'n_list' : 'n_day';
+    $('#scCount').textContent = (live === 1 && !AR() ? m(key).replace('visits', 'visit') : m(key)).replace('%n', live.toLocaleString(LOC()));
     var a = new Date(s + 'T12:00:00Z'), z = new Date(addDays(s, n - 1) + 'T12:00:00Z'), o = { timeZone: 'UTC', day: 'numeric', month: 'long' };
     $('#scTitle').textContent = n === 1 ? a.toLocaleDateString(LOC(), { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : a.toLocaleDateString(LOC(), o) + ' – ' + z.toLocaleDateString(LOC(), o);
     Array.prototype.forEach.call(document.querySelectorAll('#tab-schedule [data-mode]'), function (x) { x.classList.toggle('on', x.dataset.mode === mode); });
     if (!list.length) $('#scCount').textContent = m('none');
+  }
+  /* agenda: one card per visit, grouped by day; tap opens the same drawer */
+  function renderList(days, shown, today) {
+    var h = days.map(function (d) {
+      var items = shown.filter(function (b) { return dayStr(new Date(b.starts_at)) === d; });
+      if (!items.length) return '';
+      var lbl = new Date(d + 'T12:00:00Z').toLocaleDateString(LOC(), { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' });
+      return '<h3 class="sc-lday' + (d === today ? ' is-today' : '') + '">' + esc(lbl) + (d === today ? ' · ' + esc(m('today')) : '') + '</h3>' + items.map(function (b) {
+        var first = String(b.patient_name || '').trim().split(/\s+/)[0];
+        return '<button type="button" class="sc-li ' + b.doctor_id + ' st-' + b.status + (b.id === openId ? ' on' : '') + '" data-id="' + b.id + '">' +
+          '<span class="sc-li-t">' + esc(fTime(b.starts_at)) + '</span>' +
+          '<span class="sc-li-m"><b>' + esc(first) + '</b><small>' + esc(typeName(b.visit_type) + ' · ' + m(b.doctor_id)) + '</small></span>' +
+          '<span class="sc-li-s">' + (isV(b.visit_type) ? '<span class="pill sc-vb">' + esc(m('video')) + '</span>' : '') + '<span class="pill st-' + b.status + (b.status === 'confirmed' || b.status === 'done' ? '' : ' off') + '">' + esc(m('s_' + b.status)) + '</span></span></button>';
+      }).join('');
+    }).join('');
+    $('#scWrap').classList.add('is-list');
+    $('#scWrap').innerHTML = '<div class="sc-list">' + (h || '<p class="empty">' + esc(m('none')) + '</p>') + '</div>';
+    head();
   }
 
   /* ---------- details drawer ---------- */
   function row(k, v) { return '<div class="scd-r"><span>' + esc(m(k)) + '</span><b>' + v + '</b></div>'; }
   function drawer(b, notice) {
     openId = b.id;
-    var ed = mayEdit(b), live = b.status === 'confirmed', past = Date.parse(b.starts_at) <= Date.now() + 30 * 60000;
+    var ed = mayEdit(b), live = b.status === 'confirmed', past = Date.parse(b.starts_at) <= Date.now() + 30 * 60000, phone = isPhone();
+    var call = ed && live && isV(b.visit_type) && callUrl(b) ? '<div class="scd-call"><a class="btn" target="_blank" rel="noopener" href="' + esc(callUrl(b)) + '">' + esc(m('start_call')) + '</a><p class="muted small">' + esc(m('call_tip')) + '</p></div>' : '';
     var h = '<h2 id="scdH">' + esc(b.patient_name) + '</h2><p class="muted small"><span class="pill st-' + b.status + '">' + esc(m('s_' + b.status)) + '</span> ' + (b.paid_at ? '<span class="pill st-done">' + esc(m('paid')) + '</span>' : '') + '</p>' +
-      (notice || '') +
+      (notice || '') + (phone ? call : '') + /* on a phone the call button comes first */
       row('when', esc(fWhen(b.starts_at))) + row('visit', esc(m(b.doctor_id) + ' · ' + typeName(b.visit_type))) +
       row('phone', '<a dir="ltr" href="tel:+2' + esc(b.phone) + '">' + esc(b.phone) + '</a>') +
       row('email', b.email ? '<a href="mailto:' + esc(b.email) + '">' + esc(b.email) + '</a>' : '<span class="muted">—</span>') +
       row('by', esc(b.source === 'team' ? m('by_team') : m('by_web'))) + (b.note && !ed ? row('note', esc(b.note)) : '');
     if (!ed) h += '<p class="muted small">' + esc(m('ro')) + '</p>';
     if (ed && live) {
-      if (isV(b.visit_type) && callUrl(b)) h += '<div class="scd-call"><a class="btn" target="_blank" rel="noopener" href="' + esc(callUrl(b)) + '">' + esc(m('start_call')) + '</a><p class="muted small">' + esc(m('call_tip')) + '</p></div>';
+      if (!phone) h += call;
       h += '<div class="scd-acts">' + waBtn(b, 'remind', m('wa_remind')) + (past ? '<button class="btn sm" type="button" data-st="done">' + esc(m('done')) + '</button><button class="btn sm ghost" type="button" data-st="no_show">' + esc(m('missed')) + '</button>' : '') + '</div>';
       h += '<form id="scEdit" class="scd-form"><h3>' + esc(m('edit_h')) + '</h3>' +
         '<label><span>' + esc(m('day_l')) + '</span><input type="date" name="day" required value="' + esc(dayStr(new Date(b.starts_at))) + '" min="' + esc(dayStr()) + '"></label>' +
@@ -234,7 +271,8 @@
     }
     if (b.status !== 'held') h += '<section class="scd-ai" id="scdAi"><h3>' + esc(m('ai_h')) + '</h3><p class="muted small">' + esc(m('loading')) + '</p></section>';
     $('#scdBody').innerHTML = h;
-    $('#scDrawer').hidden = false;
+    if ($('#scDrawer').hidden && phone) { try { history.pushState({ scd: b.id }, ''); pushed = true; } catch (e) {} } /* phone Back button closes the visit */
+    $('#scDrawer').hidden = false; document.body.classList.add('sc-lock');
     if (b.status !== 'held') aiBox(b, ed);
     var f = $('#scEdit');
     if (f) {
@@ -307,7 +345,8 @@
           (ed ? ' <button type="button" class="linkbtn" data-fdel="' + f.id + '">' + esc(m('ai_del')) + '</button>' : '') + '</li>';
       }).join('') + '</ul>' : '<p class="muted small">' + esc(m('ai_none')) + '</p>');
       if (ed) h += '<div class="scd-up"><select id="aiKind" aria-label="' + esc(m('ai_kind')) + '">' + ['xray', 'lab', 'report', 'photo', 'other', 'audio'].map(function (k) { return '<option value="' + k + '">' + esc(m('k_' + k)) + '</option>'; }).join('') + '</select>' +
-        '<label class="btn sm ghost">' + esc(m('ai_add')) + '<input type="file" id="aiFile" multiple hidden accept="image/*,application/pdf"></label><span class="small" id="aiUpMsg" role="status"></span></div>';
+        '<label class="btn sm ghost">' + esc(m('ai_add')) + '<input type="file" id="aiFile" multiple hidden accept="image/*,application/pdf"></label>' +
+        '<label class="btn sm ghost scd-cam" id="aiCamL"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>' + esc(m('ai_cam')) + '<input type="file" id="aiCam" hidden accept="image/*" capture="environment"></label><span class="small" id="aiUpMsg" role="status"></span></div>';
       if (ed && j.ai && j.ai.claude) h += '<div class="scd-make"><p class="small"><b>' + esc(m('ai_make_h')) + '</b></p><p class="muted small">' + esc(m('ai_make_p')) + '</p>' +
         '<label><span class="small">' + esc(m('ai_rec')) + '</span><select id="aiRec"><option value="">' + esc(m('ai_rec_none')) + '</option>' + audio.slice().reverse().map(function (f) { return '<option value="' + f.id + '">' + esc(f.name) + '</option>'; }).join('') + '</select></label>' +
         '<label><span class="small">' + esc(m('ai_notes')) + '</span><textarea id="aiNotes" rows="2" maxlength="8000"></textarea></label>' +
@@ -334,14 +373,17 @@
         if (rt) { rt.disabled = true; vai({ action: 'retry', id: b.id, report: +rt.dataset.retry }).then(function () { aiBox(b, ed); }, function (er) { alert(er.message); rt.disabled = false; }); }
         if (cp) { var rr = reps.filter(function (x) { return x.id === +cp.dataset.copy; })[0]; try { navigator.clipboard.writeText(rr.report); cp.textContent = m('ai_copied'); } catch (er) {} }
       };
-      var kind = $('#aiKind'), fin = $('#aiFile');
-      if (kind) kind.onchange = function () { fin.accept = this.value === 'audio' ? 'audio/*,video/*' : 'image/*,application/pdf'; };
-      if (fin) fin.onchange = function () {
+      var kind = $('#aiKind'), fin = $('#aiFile'), cam = $('#aiCam');
+      if (kind) kind.onchange = function () { fin.accept = this.value === 'audio' ? 'audio/*,video/*' : 'image/*,application/pdf'; $('#aiCamL').hidden = this.value === 'audio'; };
+      var upload = function () { /* "Add files" and "Take photo" share the same shrink + sendFile flow */
         var fs = Array.prototype.slice.call(this.files || []), k = kind.value, msg = $('#aiUpMsg'), bad = [];
         if (!fs.length) return; msg.textContent = m('ai_up');
+        if (this === cam && k === 'audio') k = 'xray';
         fs.reduce(function (p, f) { return p.then(function () { return sendFile(b.id, f, k).catch(function (er) { bad.push(f.name + ': ' + er.message); }); }); }, Promise.resolve())
           .then(function () { if (bad.length) alert(bad.join('\n')); aiBox(b, ed); });
       };
+      if (fin) fin.onchange = upload;
+      if (cam) cam.onchange = upload;
       var go = $('#aiGo');
       if (go) go.onclick = function () {
         go.disabled = true; $('#aiMsg').textContent = '';
@@ -350,7 +392,11 @@
       if (busy) aiPoll = setTimeout(function () { if (openId === b.id && !$('#scDrawer').hidden) aiBox(b, ed); }, 6000);
     }).catch(function (er) { box = $('#scdAi'); if (box) box.innerHTML = '<h3>' + esc(m('ai_h')) + '</h3><p class="muted small">' + esc(er.message) + '</p>'; });
   }
-  function closeDrawer() { $('#scDrawer').hidden = true; openId = null; render(); }
+  var pushed = false;
+  function closeDrawer(fromPop) {
+    if (pushed && !fromPop) { pushed = false; try { history.back(); } catch (e) {} }
+    $('#scDrawer').hidden = true; document.body.classList.remove('sc-lock'); openId = null; render();
+  }
 
   function slots(b) {
     var f = $('#scEdit'); if (!f) return;
@@ -403,7 +449,7 @@
 
   function onClick(e) {
     var t = e.target;
-    var ev = t.closest('.sc-ev'); if (ev) { var b = byId(ev.dataset.id); if (b) drawer(b); return; }
+    var ev = t.closest('.sc-ev,.sc-li'); if (ev) { var b = byId(ev.dataset.id); if (b) drawer(b); return; }
     if (t.closest('[data-close]')) return closeDrawer();
     var go = t.closest('[data-go]');
     if (go) { var g = +go.dataset.go; cur = g === 0 ? dayStr() : addDays(cur, g * nDays()); load(); return; }
@@ -453,6 +499,12 @@
   }
   var btn = $('.tabs button[data-tab=schedule]');
   if (btn) btn.addEventListener('click', activate);
+  /* Today / Bookings: tap a patient name to open that visit here */
+  /* leaving the Schedule tab closes an open visit (it lives inside the tab, and locks page scroll on phones) */
+  Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (x) {
+    if (x !== btn) x.addEventListener('click', function () { var d = $('#scDrawer'); if (d && !d.hidden) closeDrawer(); });
+  });
+  A.openVisit = function (id) { if (!btn) return; wantVisit = String(id); if (btn.classList.contains('on')) activate(); else btn.click(); };
   document.addEventListener('be:role', function () {
     if ((A.role() === 'doctor' || wantVisit) && btn) btn.click();
     else if (btn && btn.classList.contains('on')) activate();

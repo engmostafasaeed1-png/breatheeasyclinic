@@ -12,7 +12,7 @@
     f_h: 'أرسل الأشعة والتحاليل', f_p: 'أرسل صورًا أو ملفات PDF لأشعة الصدر أو الأشعة المقطعية أو التحاليل أو التقارير القديمة، ليراها الطبيب قبل الزيارة أو بعدها. لا يفتحها إلا فريق العيادة.',
     f_ai: 'قد تستخدم العيادة أداة ذكاء اصطناعي آمنة لمساعدة الطبيب في قراءة هذه الملفات. القرار دائمًا للطبيب.',
     f_kind: 'نوع الملف', f_xray: 'أشعة (عادية أو مقطعية)', f_lab: 'تحليل', f_report: 'تقرير طبي', f_other: 'أخرى',
-    f_add: 'اختر الملفات', f_up: 'جارٍ الإرسال…', f_ok: 'تم الإرسال إلى العيادة.', f_err: 'تعذر إرسال هذا الملف.', f_list: 'الملفات التي أرسلتها', f_del: 'حذف', f_del_q: 'حذف هذا الملف؟', f_none: 'لم ترسل أي ملفات بعد.',
+    f_add: 'اختر الملفات', f_cam: 'التقط صورة', f_up: 'جارٍ الإرسال…', f_ok: 'تم الإرسال إلى العيادة.', f_err: 'تعذر إرسال هذا الملف.', f_list: 'الملفات التي أرسلتها', f_del: 'حذف', f_del_q: 'حذف هذا الملف؟', f_none: 'لم ترسل أي ملفات بعد.',
     h1: 'احجز موعدًا', lead: 'اختر الطبيب، ثم زيارة في العيادة أو مكالمة فيديو، والموعد المناسب.',
     m_clinic: 'في العيادة', m_clinic_d: 'THE CLINICS، التجمع الخامس', m_video: 'مكالمة فيديو', m_video_d: 'من البيت عبر الموبايل أو الكمبيوتر', no_video: 'مكالمات الفيديو غير متاحة مع هذا الطبيب حاليًا.', vhrs: 'فيديو: ',
     where_video: 'مكالمة فيديو (الرابط في صفحة حجزك)', pay_video: 'لا يوجد دفع عبر الإنترنت حاليًا. ستتواصل معك العيادة بخصوص الرسوم وطريقة الدفع.',
@@ -44,7 +44,7 @@
     f_h: 'Send your X-rays and test results', f_p: 'Send photos or PDFs of your chest X-ray, CT scan, lab tests or old reports, so the doctor can see them before or after your visit. Only the clinic team can open them.',
     f_ai: 'The clinic may use a secure AI tool to help the doctor read these files. The doctor makes every decision.',
     f_kind: 'Type of file', f_xray: 'X-ray or CT scan', f_lab: 'Lab test', f_report: 'Medical report', f_other: 'Other',
-    f_add: 'Choose files', f_up: 'Sending…', f_ok: 'Sent to the clinic.', f_err: 'This file could not be sent.', f_list: 'Files you sent', f_del: 'Remove', f_del_q: 'Remove this file?', f_none: 'You have not sent any files yet.',
+    f_add: 'Choose files', f_cam: 'Take a photo', f_up: 'Sending…', f_ok: 'Sent to the clinic.', f_err: 'This file could not be sent.', f_list: 'Files you sent', f_del: 'Remove', f_del_q: 'Remove this file?', f_none: 'You have not sent any files yet.',
     h1: 'Book a visit', lead: 'Choose your doctor, a clinic visit or a video call, and a time that suits you.',
     m_clinic: 'At the clinic', m_clinic_d: 'THE CLINICS, Fifth Settlement', m_video: 'Video call', m_video_d: 'From home, on your phone or computer', no_video: 'Video calls are not available with this doctor yet.', vhrs: 'Video: ',
     where_video: 'Video call (link on your booking page)', pay_video: 'No online payment yet. The clinic will contact you about the fee and how to pay.',
@@ -254,7 +254,7 @@
         .then(function (b) {
           history.replaceState(null, '', '?t=' + b.token);
           if (b.status === 'held') { done(b, true); payNow(b); return; }
-          if (b.email) sendEmail(b.token, 'confirm');
+          sendEmail(b.token, 'confirm');   // always: also sends the team's phone alert
           done(b, true);
         })
         .catch(function (e) {
@@ -333,7 +333,8 @@
     var box = document.getElementById('bkFiles'); if (!box) return;
     box.innerHTML = '<h2>' + esc(T.f_h) + '</h2><p class="bk-small" style="margin-bottom:12px">' + esc(T.f_p) + '</p>' +
       '<div class="bk-fup"><label><span class="bk-small">' + esc(T.f_kind) + '</span><select id="bkFKind">' + ['xray', 'lab', 'report', 'other'].map(function (k) { return '<option value="' + k + '">' + esc(T['f_' + k]) + '</option>'; }).join('') + '</select></label>' +
-      '<label class="bk-btn ghost bk-fpick">' + esc(T.f_add) + '<input type="file" id="bkFIn" multiple accept="image/*,application/pdf" hidden></label></div>' +
+      '<label class="bk-btn ghost bk-fpick">' + esc(T.f_add) + '<input type="file" id="bkFIn" multiple accept="image/*,application/pdf" hidden></label>' +
+      '<label class="bk-btn ghost bk-fpick bk-fcam">' + esc(T.f_cam) + '<input type="file" id="bkFCam" accept="image/*" capture="environment" hidden></label></div>' +
       '<p class="bk-msg" id="bkFMsg" hidden></p><div id="bkFList"></div><p class="bk-small" style="margin-top:10px">' + esc(T.f_ai) + '</p>';
     var msg = document.getElementById('bkFMsg'), listBox = document.getElementById('bkFList');
     function say(t, ok) { msg.hidden = !t; msg.className = ok ? 'bk-note' : 'bk-msg'; msg.textContent = t || ''; }
@@ -349,7 +350,7 @@
       var d = e.target.closest('[data-del]'); if (!d || !confirm(T.f_del_q)) return;
       d.disabled = true; vai({ action: 'delete', token: b.token, file: +d.dataset.del }).then(list, function (er) { say(er.message); d.disabled = false; });
     };
-    document.getElementById('bkFIn').onchange = function () {
+    document.getElementById('bkFIn').onchange = document.getElementById('bkFCam').onchange = function () {
       var files = Array.prototype.slice.call(this.files || []), kind = document.getElementById('bkFKind').value, inp = this, bad = [];
       if (!files.length) return;
       say(T.f_up, true);
@@ -408,7 +409,7 @@
     if ($('bkCancel')) $('bkCancel').onclick = function () {
       if (!confirm(T.cancel_q)) return;
       this.disabled = true;
-      rpc('booking_cancel', { p_token: b.token }).then(function (nb) { if (nb.email) sendEmail(nb.token, 'cancel'); done(nb, false); errBox = $('bkErr'); errBox.hidden = false; errBox.className = 'bk-note'; errBox.textContent = T.cancelled; })
+      rpc('booking_cancel', { p_token: b.token }).then(function (nb) { sendEmail(nb.token, 'cancel'); done(nb, false); errBox = $('bkErr'); errBox.hidden = false; errBox.className = 'bk-note'; errBox.textContent = T.cancelled; })
         .catch(function (e) { errBox.hidden = false; errBox.textContent = e.server ? serverMsg(e.message) : T.err; });
     };
     if ($('bkMove')) $('bkMove').onclick = function () {
@@ -419,7 +420,7 @@
       $('bkMoveNo').onclick = function () { done(b, false); };
       mg.onclick = function () {
         mg.disabled = true;
-        rpc('booking_reschedule', { p_token: b.token, p_start: pick.starts_at }).then(function (nb) { if (nb.email) sendEmail(nb.token, 'moved'); done(nb, false); var e2 = $('bkErr'); e2.hidden = false; e2.className = 'bk-note'; e2.textContent = T.moved; })
+        rpc('booking_reschedule', { p_token: b.token, p_start: pick.starts_at }).then(function (nb) { sendEmail(nb.token, 'moved'); done(nb, false); var e2 = $('bkErr'); e2.hidden = false; e2.className = 'bk-note'; e2.textContent = T.moved; })
           .catch(function (e) { errBox.hidden = false; errBox.textContent = e.server ? serverMsg(e.message) : T.err; mg.disabled = false; });
       };
     };
