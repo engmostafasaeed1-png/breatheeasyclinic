@@ -208,9 +208,12 @@
       return script('https://unpkg.com/@daily-co/daily-js').then(function () {
         var el = live(r);
         var call = window.DailyIframe.createFrame(el, { showLeaveButton: true, showFullscreenButton: true, lang: AR ? 'ar' : 'en', iframeStyle: { width: '100%', height: '100%', border: '0' } });
-        call.on('left-meeting', function () { call.destroy(); ended(r); });
+        var stopTools = null;
+        call.on('left-meeting', function () { if (stopTools) stopTools(); call.destroy(); ended(r); });
         return call.join({ url: r.url, token: r.token }).then(function () {
           if (DEV && (DEV.cam || DEV.mic)) call.setInputDevicesAsync({ videoDeviceId: DEV.cam || undefined, audioDeviceId: DEV.mic || undefined });
+          /* whiteboard, recording, add a person */
+          return script('/call/tools.js?v=1').then(function () { stopTools = window.BECallTools(call, r, AR, DEV, id); }, function () {});
         });
       }).catch(function () { note(r, T.err); });
     }
