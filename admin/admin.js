@@ -250,6 +250,8 @@
   function loadRole(then) {
     sb.rpc('my_role').then(function (r) { ROLE = (r && r.data) || 'viewer'; applyRole(); if (then) then(); if (can('admin')) loadTeam(); document.dispatchEvent(new Event('be:role')); });
   }
+  Object.assign(M.en, { t_accepted: 'Accepted', t_not_yet: 'Not accepted yet', t_sent_on: 'Sent' });
+  Object.assign(M.ar, { t_accepted: 'تم القبول', t_not_yet: 'لم تُقبل بعد', t_sent_on: 'أُرسلت' });
   Object.assign(M.en, { t_resend: 'Resend invitation', t_resent: 'Invitation sent again. Check the inbox and spam folder.' });
   Object.assign(M.ar, { t_resend: 'إعادة إرسال الدعوة', t_resent: 'تم إعادة إرسال الدعوة. تحقق من الوارد ومن الرسائل غير المرغوب فيها.' });
   var teamRows = [];
@@ -268,7 +270,9 @@
     };
     $('#teamRows').innerHTML = teamRows.map(function (x) {
       var role = editable(x) ? '<select data-uid="' + x.user_id + '" aria-label="' + esc(m('role')) + '">' + opts(x.role, x.doctor_id) + '</select>' : '<span class="rb r-' + x.role + '">' + esc(m('r_' + x.role)) + (x.role === 'doctor' && x.doctor_id ? ' · ' + esc(m('doc_' + x.doctor_id)) : '') + '</span>';
-      var st = x.confirmed ? '<span class="pill">' + esc(m('t_active')) + '</span>' : '<span class="pill off">' + esc(m('t_pending')) + '</span>';
+      var st = x.confirmed
+        ? '<span class="pill">' + esc(m('t_accepted')) + '</span><br><small class="muted">' + esc(f(x.accepted_at || x.last_sign_in_at)) + '</small>'
+        : '<span class="pill off">' + esc(m('t_not_yet')) + '</span><br><small class="muted">' + (x.sent_at ? esc(m('t_sent_on')) + ' ' + esc(f(x.sent_at)) : '') + '</small>';
       var del = editable(x) ? '<button class="btn sm danger" type="button" data-rm="' + x.user_id + '" data-em="' + esc(x.email) + '">' + esc(m('t_remove')) + '</button>' : '';
       var rs = '<button class="btn sm ghost" type="button" data-resend="' + esc(x.email) + '">' + esc(m('t_resend')) + '</button>';
       return '<tr><td dir="ltr">' + esc(x.email) + (x.is_me ? '<span class="you">(' + esc(m('t_you')) + ')</span>' : '') + '</td><td>' + role + '</td><td>' + st + '</td><td>' + esc(f(x.last_sign_in_at)) + '</td><td>' + rs + ' ' + del + '</td></tr>';
