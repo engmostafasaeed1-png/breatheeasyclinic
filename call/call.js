@@ -94,11 +94,14 @@
       })
       .catch(function () { note(null, T.err); });
   }
+  var pollT = null;
   function ready(r) {
     if (r.state === 'early') {
       var wait = Date.parse(r.opens_at) - Date.now();
       note(r, T.early.replace('%t', whenT(r.opens_at)), '<p class="c-ok">' + esc(T.ck_passed) + '</p>');
-      if (wait < 13 * 3600000) setTimeout(load, Math.max(wait, 0) + 1500);
+      /* check again every 20 seconds: the call opens as soon as the doctor starts it, or at the visit time */
+      clearTimeout(pollT);
+      pollT = setTimeout(load, Math.min(Math.max(wait, 0) + 1500, 20000));
       return;
     }
     start(r);
