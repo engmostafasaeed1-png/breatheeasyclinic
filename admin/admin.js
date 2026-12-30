@@ -289,7 +289,16 @@
   });
   $('#teamRows').addEventListener('click', function (e) {
     var rs = e.target.closest('button[data-resend]');
-    if (rs) { sb.auth.resetPasswordForEmail(rs.dataset.resend, { redirectTo: location.origin + '/admin/' }).then(function (r) { if (r.error) return fail(r.error); toast(m('t_resent')); }); return; }
+    if (rs) {
+      toast(m('sending'));
+      sb.auth.getSession().then(function (s) {
+        var tok = s.data && s.data.session && s.data.session.access_token;
+        return fetch(cfg.url.replace(/\/$/, '') + '/functions/v1/team-resend', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cfg.key, Authorization: 'Bearer ' + tok }, body: JSON.stringify({ email: rs.dataset.resend }) });
+      }).then(function (r) { return r.json(); }).then(function (j) {
+        if (j && j.ok) toast(m('t_resent')); else toast((j && j.error) || m('err'), true);
+      }).catch(function (err) { fail(err); });
+      return;
+    }
     var b = e.target.closest('button[data-rm]'); if (!b) return;
     if (!confirm(m('t_rm_q').replace('%s', b.dataset.em))) return;
     sb.rpc('team_remove', { p_user: b.dataset.rm }).then(function (r) { if (r.error) return fail(r.error); toast(m('t_removed')); loadTeam(); });
