@@ -16,7 +16,7 @@
     var T = AR ? {
       add: 'إضافة شخص', wb: 'السبورة', rec: 'تسجيل', rec_stop: 'إيقاف التسجيل', rec_badge: 'تسجيل',
       inv_h: 'إضافة شخص إلى المكالمة', inv_p: 'يمكن أن يكون في المكالمة حتى %n أشخاص. أرسل هذا الرابط لأحد أفراد العائلة ليدخل معكم:',
-      inv_msg: 'رابط مكالمة الفيديو مع عيادة تنفّس بسهولة:', copy: 'نسخ الرابط', copied: 'تم النسخ ✓', wa: 'إرسال عبر واتساب',
+      inv_msg: 'رابط مكالمة الفيديو مع عيادة تنفّس بسهولة:', mail: 'إرسال عبر البريد', mail_subj: 'مكالمة فيديو مع عيادة تنفّس بسهولة', copy: 'نسخ الرابط', copied: 'تم النسخ ✓', wa: 'إرسال عبر واتساب',
       inv_doc: 'يمكن لطبيب آخر أو موظف الدخول من «الجدول» في لوحة الإدارة.', close: 'إغلاق',
       pen: 'قلم', hl: 'تحديد', er: 'ممحاة', thin: 'رفيع', thick: 'عريض', undo: 'تراجع', clear: 'مسح', img: 'صورة', save: 'حفظ', wb_close: 'إغلاق السبورة',
       clear_q: 'مسح السبورة عند الجميع؟', black: 'أسود', red: 'أحمر', blue: 'أزرق', green: 'أخضر',
@@ -46,7 +46,7 @@
     } : {
       add: 'Add a person', wb: 'Whiteboard', rec: 'Record', rec_stop: 'Stop recording', rec_badge: 'REC',
       inv_h: 'Add a person to the call', inv_p: 'Up to %n people can be in this call. Send this link to a family member so they can join you:',
-      inv_msg: 'Video call link for Breathe Easy Clinic:', copy: 'Copy link', copied: 'Copied ✓', wa: 'Send by WhatsApp',
+      inv_msg: 'Video call link for Breathe Easy Clinic:', mail: 'Send by email', mail_subj: 'Video call with Breathe Easy Clinic', copy: 'Copy link', copied: 'Copied ✓', wa: 'Send by WhatsApp',
       inv_doc: 'Another doctor or staff member can join from the Schedule in the admin page.', close: 'Close',
       pen: 'Pen', hl: 'Highlight', er: 'Eraser', thin: 'Thin', thick: 'Thick', undo: 'Undo', clear: 'Clear', img: 'Image', save: 'Save', wb_close: 'Close the board',
       clear_q: 'Clear the board for everyone?', black: 'Black', red: 'Red', blue: 'Blue', green: 'Green',
@@ -129,7 +129,8 @@
       openPop('<h3>' + esc(T.inv_h) + '</h3><p>' + esc(T.inv_p.replace('%n', num(r.max_people || 3))) + '</p>' +
         '<input class="c-in" id="tLink" readonly value="' + esc(r.share) + '">' +
         '<p class="c-row"><button type="button" class="c-btn sm" id="tCopy">' + esc(T.copy) + '</button>' +
-        '<a class="c-btn ghost sm" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(T.inv_msg + ' ' + r.share) + '">' + esc(T.wa) + '</a></p>' +
+        '<a class="c-btn ghost sm" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(T.inv_msg + ' ' + r.share) + '">' + esc(T.wa) + '</a>' +
+        '<a class="c-btn ghost sm" href="mailto:?subject=' + encodeURIComponent(T.mail_subj) + '&body=' + encodeURIComponent(T.inv_msg + '\n' + r.share) + '">' + esc(T.mail) + '</a></p>' +
         '<p class="c-small">' + esc(T.inv_doc) + '</p><p><button type="button" class="c-btn ghost sm" id="tPopX">' + esc(T.close) + '</button></p>');
       $('tPopX').onclick = closePop;
       $('tCopy').onclick = function () {
