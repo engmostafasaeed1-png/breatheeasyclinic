@@ -23,7 +23,7 @@
     set_h: 'الإعدادات', set_p: 'تظهر التغييرات على الموقع خلال ثوانٍ. اترك الحقل فارغًا للإبقاء على القيمة الأصلية الظاهرة باللون الرمادي.',
     contact_h: 'التواصل', phone1: 'الهاتف ١', phone2: 'الهاتف ٢', whatsapp: 'رقم واتساب', social_h: 'التواصل الاجتماعي', addr_h: 'العنوان',
     addr1_en: 'سطر العنوان (إنجليزي)', addr1_ar: 'سطر العنوان (عربي)', addr2_en: 'الوصف والاتجاهات (إنجليزي)', addr2_ar: 'الوصف والاتجاهات (عربي)',
-    land_en: 'علامة مميزة (إنجليزي)', land_ar: 'علامة مميزة (عربي)', save_set: 'حفظ الإعدادات',
+    map_url: 'رابط الخريطة (خرائط Google)', land_en: 'علامة مميزة (إنجليزي)', land_ar: 'علامة مميزة (عربي)', save_set: 'حفظ الإعدادات',
     set_note: 'أيام ومواعيد الأطباء في تبويب «الأطباء والمواعيد». نبذة الأطباء ونصوص الصفحات جزء من تصميم الموقع، اطلبها من مطوّر الموقع.',
     tab_hours: 'الأطباء والمواعيد', tab_ann: 'إعلان', tab_account: 'الحساب',
     act_h: 'ماذا فعل الزوار', act_p: 'الضغطات على أزرار الموقع. قد يضغط الشخص أكثر من مرة؛ الرقم الأصغر يوضح عدد الأشخاص المختلفين.',
@@ -798,7 +798,7 @@
   });
 
   /* ---------- settings ---------- */
-  var FIELDS = ['email', 'whatsapp', 'facebook', 'instagram', 'addr_1_en', 'addr_1_ar', 'addr_2_en', 'addr_2_ar', 'landmark_en', 'landmark_ar'];
+  var FIELDS = ['email', 'whatsapp', 'facebook', 'instagram', 'addr_1_en', 'addr_1_ar', 'addr_2_en', 'addr_2_ar', 'landmark_en', 'landmark_ar', 'map_url'];
   function loadSettings() {
     var f = $('#setForm');
     f.phone1.placeholder = (DEF.phones || [])[0] || ''; f.phone2.placeholder = (DEF.phones || [])[1] || '';
@@ -815,7 +815,7 @@
     var f = e.target, msg = $('#setMsg'), v = {}, bad = '';
     var p1 = f.phone1.value.replace(/[^\d]/g, ''), p2 = f.phone2.value.replace(/[^\d]/g, ''), wa = f.whatsapp.value.replace(/[^\d]/g, '');
     [p1, p2, wa].forEach(function (p) { if (p && !/^01\d{9}$/.test(p)) bad = m('bad_phone'); });
-    ['facebook', 'instagram'].forEach(function (k) { var u = f[k].value.trim(); if (u && !/^https:\/\//.test(u)) bad = m('bad_url'); });
+    ['facebook', 'instagram', 'map_url'].forEach(function (k) { var u = f[k].value.trim(); if (u && !/^https:\/\//.test(u)) bad = m('bad_url'); });
     if (bad) { msg.className = 'form-msg err'; msg.textContent = bad; return; }
     if (p1 || p2) v.phones = [p1, p2];
     FIELDS.forEach(function (k) { var x = f[k].value.trim(); if (x) v[k] = k === 'whatsapp' ? wa : x; });

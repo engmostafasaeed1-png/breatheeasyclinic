@@ -38,6 +38,8 @@
       document.querySelectorAll('.foot-cols, .contact-info').forEach(function (el) { swapText(el, fmtP(oldP), fmtP(nu)); });
       if (window.CLINIC && window.CLINIC.phones) window.CLINIC.phones[i] = nu;
     });
+    var mu = (v.map_url || '').trim();
+    if (mu && /^https:\/\//.test(mu)) document.querySelectorAll('[data-map-link]').forEach(function (a) { a.href = mu; });
     if (v.email && v.email !== D.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) {
       document.querySelectorAll('a[href^="mailto:' + D.email + '"]').forEach(function (a) { a.href = 'mailto:' + v.email; swapText(a, D.email, v.email); });
     }
